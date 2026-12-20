@@ -128,7 +128,29 @@ function clampAnchor(d,cx,maxE){const a=d.localName==='anchor'?d:[...d.children]
  if(off){const v=+off.textContent;if(v+cx>maxE)off.textContent=String(Math.max(0,maxE-cx))}}
 
 /* ---------- uma questão -> parágrafos formatados ---------- */
-function formatQuestion(doc,nodes,num,colTw,size=20){
+/* realce amarelo na pergunta (última frase interrogativa/comando do enunciado) — prova adaptada */
+function hlPergunta(doc,stemPs){
+ const hasT=p=>txt(p).trim().length>0;let p=null;
+ for(let i=stemPs.length-1;i>=0;i--){if(/\?/.test(txt(stemPs[i]))){p=stemPs[i];break}}
+ if(!p){for(let i=stemPs.length-1;i>=0;i--){if(hasT(stemPs[i])){p=stemPs[i];break}}}
+ if(!p)return;
+ const runs=[...p.getElementsByTagName('*')].filter(r=>r.localName==='r'&&(r.namespaceURI===W||r.namespaceURI===M));
+ const info=[];let full='';
+ for(const r of runs){const ts=[...r.children].filter(c=>c.localName==='t');const t=ts.map(x=>x.textContent).join('');info.push({r,s:full.length,e:full.length+t.length,ts});full+=t}
+ if(!full.trim())return;
+ let end=full.lastIndexOf('?');end=end>=0?end+1:full.length;
+ const before=full.slice(0,Math.max(0,end-1));let st=0;const re=/[.!?;:]\s+(?=\S)/g;let m;while((m=re.exec(before)))st=m.index+m[0].length;
+ const mark=r=>{let rp=[...r.children].find(c=>c.localName==='rPr');if(!rp){if(r.namespaceURI===M)return;rp=mk(doc,'rPr');r.insertBefore(rp,r.firstChild)}
+  if([...rp.children].some(c=>c.localName==='highlight'))return;putOrdered(rp,mk(doc,'highlight',{val:'yellow'}))};
+ for(const it of info){
+  if(it.e<=st&&it.e>it.s)continue;if(it.s>=end&&it.e>it.s)continue;
+  if(it.e===it.s){ // execução sem texto (equação/imagem): realça se estiver dentro do trecho
+   if(it.s>st&&it.s<end||it.s===st&&st===0||(it.s>=st&&it.s<end))mark(it.r);continue}
+  if(it.s<st&&it.e>st&&it.r.namespaceURI===W&&it.ts.length===1){ // divide a execução no início da frase
+   const t=it.ts[0].textContent,k=st-it.s;const c=it.r.cloneNode(true);const tc=[...c.children].find(x=>x.localName==='t');
+   it.ts[0].textContent=t.slice(0,k);it.ts[0].setAttribute('xml:space','preserve');tc.textContent=t.slice(k);tc.setAttribute('xml:space','preserve');it.r.parentNode.insertBefore(c,it.r.nextSibling);mark(c);continue}
+  mark(it.r)}}
+function formatQuestion(doc,nodes,num,colTw,size=20,hl=false){
  let ks=nodes.slice();
  while(ks.length>1&&ks[0].localName==='p'&&/^\s*(Quest[ãa]o\s*\d+\s*[—–-]|Prova oficial)/i.test(txt(ks[0]))){ks.shift()}
  // quebras de página e parágrafos vazios
@@ -162,6 +184,7 @@ function formatQuestion(doc,nodes,num,colTw,size=20){
   setPPr(doc,k,{left:img?0:426,keep:i===firstAlt-1,jc:img?'center':'both'})});
  out.forEach((k,i)=>{if(k.localName!=='tbl')return;for(const tp of [...k.getElementsByTagNameNS(W,'p')]){let pp=first(tp,'pPr');if(!pp){pp=mk(doc,'pPr');tp.insertBefore(pp,tp.firstChild)}if(!first(pp,'keepNext')){const ps=first(pp,'pStyle');pp.insertBefore(mk(doc,'keepNext'),ps?ps.nextSibling:pp.firstChild)}}});
  out.forEach(k=>{normRuns(doc,k,size);fitMedia(doc,k,colTw)});
+ if(hl){const lim=altIdx.size?Math.min(...altIdx):out.length;hlPergunta(doc,out.slice(0,lim).filter(k=>k.localName==='p'))}
  // espaço entre questões
  const sp=doc.createElementNS(W,'w:p');const pp=mk(doc,'pPr');pp.appendChild(mk(doc,'spacing',{before:0,after:0,line:200,lineRule:'auto'}));const rp=mk(doc,'rPr');rp.appendChild(mk(doc,'sz',{val:16}));rp.appendChild(mk(doc,'szCs',{val:16}));pp.appendChild(rp);sp.appendChild(pp);out.push(sp);
  return out}
@@ -248,7 +271,7 @@ async function buildDocx(ids,o,getQ,IDX){
       map[old]=nid}
      a.value=map[old]}}
    nodes.push(node)}
-  for(const n of formatQuestion(dx,nodes,num,colTw,o.size))body.appendChild(n);
+  for(const n of formatQuestion(dx,nodes,num,colTw,o.size,!!o.adapt))body.appendChild(n);
   if(x.g){const ap=dx.createElementNS(W,'w:p');const pp=mk(dx,'pPr');pp.appendChild(mk(dx,'keepLines'));pp.appendChild(mk(dx,'spacing',{before:60,after:120}));pp.appendChild(mk(dx,'ind',{left:426}));ap.appendChild(pp);
    const rr=mk(dx,'r');const rp=mk(dx,'rPr');rp.appendChild(mk(dx,'b'));rp.appendChild(mk(dx,'color',{val:'C00000'}));rp.appendChild(mk(dx,'sz',{val:o.size}));rr.appendChild(rp);const tt=mk(dx,'t');tt.setAttribute('xml:space','preserve');tt.textContent='Resposta: ['+x.g+']';rr.appendChild(tt);ap.appendChild(rr);body.appendChild(ap)}
   num++}
@@ -279,7 +302,7 @@ function ensureDlg(){if(DLG)return DLG;const d=document.createElement('div');d.i
 <label for="exT1">Título (linha 1)</label><input type="text" id="exT1" placeholder="Ex.: FICHA DE RECUPERAÇÃO – 4º BIMESTRE – 2026">
 <label for="exT2">Título (linha 2, opcional)</label><input type="text" id="exT2" placeholder="Ex.: PRISMAS E SISTEMAS LINEARES"></fieldset>
 <div class="r"><div><label for="exStart">Numeração começa em</label><input type="number" id="exStart" min="1"></div><div><label for="exCols">Colunas</label><select id="exCols"><option value="2">2 colunas</option><option value="1">1 coluna</option></select></div></div>
-<div class="r"><div><label for="exTipo">Tipo de documento</label><select id="exTipo"><option value="ficha">Ficha (Arial 10)</option><option value="avaliacao">Avaliação (Arial 11)</option></select></div><div><label for="exVers">Versões da prova (questões embaralhadas)</label><select id="exVers"><option value="1">1 (ordem da lista)</option><option value="2">2 versões (A e B)</option><option value="3">3 versões (A, B e C)</option><option value="4">4 versões (A a D)</option><option value="5">5 versões (A a E)</option></select></div></div>
+<div class="r"><div><label for="exTipo">Tipo de documento</label><select id="exTipo"><option value="ficha">Ficha (Arial 10)</option><option value="avaliacao">Avaliação (Arial 11)</option><option value="adaptada">Prova adaptada (Arial 14, pergunta em amarelo)</option></select></div><div><label for="exVers">Versões da prova (questões embaralhadas)</label><select id="exVers"><option value="1">1 (ordem da lista)</option><option value="2">2 versões (A e B)</option><option value="3">3 versões (A, B e C)</option><option value="4">4 versões (A a D)</option><option value="5">5 versões (A a E)</option></select></div></div>
 <div class="hint">Com 2 ou mais versões, a versão A mantém a ordem da lista, as demais trazem as mesmas questões em posições diferentes, e sai um arquivo por versão.</div>
 <label style="display:flex;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="exPag"> Mostrar o número da página no rodapé (Página X de Y)</label>
 <label style="display:flex;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="exUsed"> Marcar as questões como “já usadas” depois de exportar</label>
@@ -295,6 +318,8 @@ window.openExport=function(ids,getQ,IDX,done){
  $('#exInfo').textContent=ids.length+' questão(ões) selecionada(s). A ordem é a da lista.';
  const dt=new Date();const stamp=dt.toLocaleDateString('pt-BR').replace(/\//g,'-');
  $('#exName').value=c.name||('Lista de questões - '+stamp);$('#exSchool').value=c.school;$('#exSerie').value=c.serie;$('#exProf').value=c.prof;$('#exT1').value=c.t1;$('#exT2').value=c.t2;$('#exStart').value=c.start;$('#exCols').value=String(c.cols);$('#exUsed').checked=c.used!==false;$('#exTipo').value=c.tipo;$('#exVers').value=String(c.vers);$('#exPag').checked=c.pag!==false;
+ if(ids.length&&ids.every(i=>{const q=IDX.find(y=>y.id===i);return q&&(/^Adaptada/i.test(q.o||'')||/Adaptada por IA/.test(q.f||''))})){$('#exTipo').value='adaptada';$('#exCols').value='1'}
+ $('#exTipo').onchange=()=>{if($('#exTipo').value==='adaptada')$('#exCols').value='1'};
  fillHdrSel(c.sel);d.hidden=false;$('#exName').focus();$('#exName').select();
  $('#exHdr').onchange=onHdr;
  $('#exImp').onclick=()=>$('#exFile').click();
@@ -304,7 +329,7 @@ window.openExport=function(ids,getQ,IDX,done){
  $('#exDel').onclick=()=>{const v=$('#exHdr').value;if(!confirm('Excluir este cabeçalho salvo?'))return;saveHdrs(loadHdrs().filter(h=>h.id!==v));fillHdrSel('padrao')};
  $('#exCancel').onclick=()=>{d.hidden=true};
  $('#exGo').onclick=async()=>{
-  const o={name:clean($('#exName').value)||('Lista de questões - '+stamp),school:$('#exSchool').value.trim()||DEF.school,serie:$('#exSerie').value.trim()||DEF.serie,prof:$('#exProf').value.trim()||DEF.prof,t1:$('#exT1').value,t2:$('#exT2').value,start:parseInt($('#exStart').value)||1,cols:+$('#exCols').value||2,used:$('#exUsed').checked,sel:$('#exHdr').value,tipo:$('#exTipo').value,vers:+$('#exVers').value||1,pag:$('#exPag').checked};o.size=o.tipo==='avaliacao'?22:20;
+  const o={name:clean($('#exName').value)||('Lista de questões - '+stamp),school:$('#exSchool').value.trim()||DEF.school,serie:$('#exSerie').value.trim()||DEF.serie,prof:$('#exProf').value.trim()||DEF.prof,t1:$('#exT1').value,t2:$('#exT2').value,start:parseInt($('#exStart').value)||1,cols:+$('#exCols').value||2,used:$('#exUsed').checked,sel:$('#exHdr').value,tipo:$('#exTipo').value,vers:+$('#exVers').value||1,pag:$('#exPag').checked};o.size=o.tipo==='adaptada'?28:o.tipo==='avaliacao'?22:20;o.adapt=o.tipo==='adaptada';
   saveCfg(Object.assign({},o,{name:undefined}));const b=$('#exGo');b.disabled=true;b.textContent='Montando…';
   try{const files=[];const L='ABCDE';const seen=new Set([ids.join()]);
    for(let v=0;v<o.vers;v++){let order=ids.slice();
