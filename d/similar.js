@@ -28,7 +28,7 @@ async function gerar(){const key=getKey()||((window.prompt('Cole sua chave da AP
   $$('#simMsg').textContent=CANDS.length+' questão(ões) gerada(s). Confira o gabarito e a resolução antes de adicionar.';renderC()}
  catch(e){$$('#simMsg').textContent='Erro: '+e.message}finally{$$('#simGo').disabled=false}}
 $$('#simGo').onclick=gerar;
-$$('#simAdd').onclick=async()=>{const sel=CANDS.filter(c=>c.inc);if(!sel.length)return;const A=window.IAapi,x0=byId(SRC);$$('#simAdd').disabled=true;let n=0,last=null;
+$$('#simAdd').onclick=async()=>{const sel=CANDS.filter(c=>c.inc);if(!sel.length)return;const A=window.IAapi,x0=byId(SRC);if(!A||!A.dbPutMany||!A.richHtml){$$('#simMsg').textContent='Atualize a página com Ctrl+F5 (arquivos antigos no navegador) e tente de novo.';return}$$('#simAdd').disabled=true;let n=0,last=null;
  try{for(const c of sel){const origin='Semelhante a '+SRC.toUpperCase();const m=await A.buildAiMini({stem:c.stem,alts:c.alts,origin:'',fig:null});
    const h='<p>'+A.richHtml(c.stem).replace(/\n/g,'<br>')+'</p>'+c.alts.map((a,i)=>'<p style="margin-left:18px">'+'ABCDE'[i]+') '+A.richHtml(a)+'</p>').join('');
    const x=A.aiText(c).replace(/\s+/g,' ').trim().slice(0,260);const id='x'+Date.now().toString(36)+(n++).toString(36);
