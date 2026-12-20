@@ -319,7 +319,9 @@ window.openExport=function(ids,getQ,IDX,done){
  const dt=new Date();const stamp=dt.toLocaleDateString('pt-BR').replace(/\//g,'-');
  $('#exName').value=c.name||('Lista de questões - '+stamp);$('#exSchool').value=c.school;$('#exSerie').value=c.serie;$('#exProf').value=c.prof;$('#exT1').value=c.t1;$('#exT2').value=c.t2;$('#exStart').value=c.start;$('#exCols').value=String(c.cols);$('#exUsed').checked=c.used!==false;$('#exTipo').value=c.tipo;$('#exVers').value=String(c.vers);$('#exPag').checked=c.pag!==false;
  if(ids.length&&ids.every(i=>{const q=IDX.find(y=>y.id===i);return q&&(/^Adaptada/i.test(q.o||'')||/Adaptada por IA/.test(q.f||''))})){$('#exTipo').value='adaptada';$('#exCols').value='1'}
- $('#exTipo').onchange=()=>{if($('#exTipo').value==='adaptada')$('#exCols').value='1'};
+ const tagAd=()=>{const n=$('#exName'),t=$('#exT1');if(!/adaptad/i.test(n.value))n.value=(n.value.trim()+' - ADAPTADA').trim();if(t.value.trim()&&!/adaptad/i.test(t.value))t.value=t.value.trim()+' – ADAPTADA'};
+ $('#exTipo').onchange=()=>{if($('#exTipo').value==='adaptada'){$('#exCols').value='1';tagAd()}};
+ if($('#exTipo').value==='adaptada')tagAd();
  fillHdrSel(c.sel);d.hidden=false;$('#exName').focus();$('#exName').select();
  $('#exHdr').onchange=onHdr;
  $('#exImp').onclick=()=>$('#exFile').click();
@@ -329,7 +331,8 @@ window.openExport=function(ids,getQ,IDX,done){
  $('#exDel').onclick=()=>{const v=$('#exHdr').value;if(!confirm('Excluir este cabeçalho salvo?'))return;saveHdrs(loadHdrs().filter(h=>h.id!==v));fillHdrSel('padrao')};
  $('#exCancel').onclick=()=>{d.hidden=true};
  $('#exGo').onclick=async()=>{
-  const o={name:clean($('#exName').value)||('Lista de questões - '+stamp),school:$('#exSchool').value.trim()||DEF.school,serie:$('#exSerie').value.trim()||DEF.serie,prof:$('#exProf').value.trim()||DEF.prof,t1:$('#exT1').value,t2:$('#exT2').value,start:parseInt($('#exStart').value)||1,cols:+$('#exCols').value||2,used:$('#exUsed').checked,sel:$('#exHdr').value,tipo:$('#exTipo').value,vers:+$('#exVers').value||1,pag:$('#exPag').checked};o.size=o.tipo==='adaptada'?28:o.tipo==='avaliacao'?22:20;o.adapt=o.tipo==='adaptada';
+  const o={name:clean($('#exName').value)||('Lista de questões - '+stamp),school:$('#exSchool').value.trim()||DEF.school,serie:$('#exSerie').value.trim()||DEF.serie,prof:$('#exProf').value.trim()||DEF.prof,t1:$('#exT1').value,t2:$('#exT2').value,start:parseInt($('#exStart').value)||1,cols:+$('#exCols').value||2,used:$('#exUsed').checked,sel:$('#exHdr').value,tipo:$('#exTipo').value,vers:+$('#exVers').value||1,pag:$('#exPag').checked};if(o.tipo==='adaptada'){if(!/adaptad/i.test(o.name))o.name+=' - ADAPTADA';if(o.t1.trim()&&!/adaptad/i.test(o.t1))o.t1=o.t1.trim()+' – ADAPTADA'}
+  o.size=o.tipo==='adaptada'?28:o.tipo==='avaliacao'?22:20;o.adapt=o.tipo==='adaptada';
   saveCfg(Object.assign({},o,{name:undefined}));const b=$('#exGo');b.disabled=true;b.textContent='Montando…';
   try{const files=[];const L='ABCDE';const seen=new Set([ids.join()]);
    for(let v=0;v<o.vers;v++){let order=ids.slice();
