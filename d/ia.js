@@ -335,5 +335,5 @@ $('#iaDir').onchange=()=>{if($('#iaDir').files.length)$('#iaDirGo').click()};
 M.addEventListener('mousedown',e=>{if(e.target===M)M.style.display='none'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M.style.display==='block')M.style.display='none'});
 if(!$('#iaKey').value)$('#iaCfg').open=true;
-window.IAapi={callAI,parseJ,fromImages,buildAiMini};
+window.IAapi={callAI,parseJ,fromImages,buildAiMini,dbPutMany,addToIndex,richHtml,aiText};
 })();

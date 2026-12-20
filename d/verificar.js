@@ -116,7 +116,7 @@ E.querySelector('#edSave').onclick=()=>{const id=EDID,pairs=[];
 
 /* ---------- painel da questão ---------- */
 const VT={ok:'✔ Questão e gabarito conferem.',gabarito_errado:'⚠ O gabarito do banco parece errado.',enunciado_errado:'⛔ Nenhuma alternativa confere com o enunciado (enunciado ou alternativas com erro).',ilegivel:'❔ Falta informação (figura ou texto incompleto).'};
-function panel(id){const S=document.querySelector('#pvS');if(!S)return;const s=SOL[id],a=AUD[id];let h='<div class="vbox" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><div class="acts" style="margin-bottom:8px"><button class="p" id="vEdAlt">✏️ Editar alternativas e resposta</button><button id="vRun">🔎 Verificar e corrigir com IA</button><button id="vDel" style="color:var(--bad,#c0392b)">🗑 Apagar questão</button></div>';
+function panel(id){const S=document.querySelector('#pvS');if(!S)return;const s=SOL[id],a=AUD[id];let h='<div class="vbox" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><div class="acts" style="margin-bottom:8px"><button class="p" id="vEdAlt">✏️ Editar alternativas e resposta</button><button id="vRun">🔎 Verificar e corrigir com IA</button><button id="vSim">✨ Gerar questão semelhante (IA)</button><button id="vDel" style="color:var(--bad,#c0392b)">🗑 Apagar questão</button></div>';
  if(a)h+='<div class="ai" style="background:var(--okS);border-color:var(--ok)">✔ Corrigido pela IA em '+a.when+(a.g0!==a.g1?': gabarito '+(a.g0||'—')+' → <b>'+a.g1+'</b>':'')+(a.corr&&a.corr.length?'<br>Texto: '+a.corr.map(c=>'“'+esc(c.de)+'” → “'+esc(c.para)+'”').join('; '):'')+' <button id="vUndo">Desfazer</button></div>';
  else if(s&&s.ver&&s.ver!=='ok'){h+='<div class="ai"><b>'+VT[s.ver]+'</b>'+(s.conf?' (confiança '+esc(s.conf)+')':'')+(s.obs?'<br>'+esc(s.obs):'')+(s.sug?'<br>Sugestão: '+(s.sug.g?'gabarito <b>'+s.sug.g+'</b>':'')+(s.sug.corr&&s.sug.corr.length?(s.sug.g?'; ':'')+'corrigir '+s.sug.corr.map(c=>'“'+esc(c.de)+'” → “'+esc(c.para)+'”').join('; '):''):'')+'<div class="acts">'+(s.sug?'<button class="p" id="vApply">Aplicar correção</button>':'')+'<button id="vKeep">Manter como está</button></div></div>'}
  else if(s&&s.ver==='ok')h+='<div class="hint">✔ Verificada pela IA: questão e gabarito conferem.</div>';
@@ -134,7 +134,7 @@ function panel(id){const S=document.querySelector('#pvS');if(!S)return;const s=S
    if(!pairs.length){toast('Nada foi alterado.');return}
    const q=await getQ(byId(id));fixH(q.h,pairs);if(!fixH.ch){toast('Não consegui aplicar a alteração.');return}
    FIX[id]=[...(FIX[id]||[]),...pairs];if(SOL[id])SOL[id].rev=false;saveV();refreshX(id);toast('Texto alterado.');showPreview(id,true);updRow(id)}})();
- on('vUndo',()=>undo(id));on('vDel',()=>{if(window.deleteQ)window.deleteQ(id)});on('vEdAlt',()=>openEd(id));
+ on('vUndo',()=>undo(id));on('vDel',()=>{if(window.deleteQ)window.deleteQ(id)});on('vEdAlt',()=>openEd(id));on('vSim',()=>{if(window.gerarSemelhante)window.gerarSemelhante(id)});
  on('vTroca',async()=>{const de=S.querySelector('#vDe').value.trim(),para=S.querySelector('#vPara').value;if(!de){toast('Digite o trecho que será trocado.');return}
   const q=await getQ(byId(id));fixH(q.h,[{de,para}]);if(!fixH.ch){toast('Trecho não encontrado. Copie exatamente como aparece no enunciado.');return}
   FIX[id]=[...(FIX[id]||[]),{de,para}];if(SOL[id])SOL[id].rev=false;saveV();refreshX(id);toast('Texto alterado.');showPreview(id,true);updRow(id)});
