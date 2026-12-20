@@ -96,7 +96,7 @@ function parseAlts(h){const d=new DOMParser().parseFromString('<div id="r">'+h+'
   const w=d.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('math')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let t='',n;while(n=w.nextNode())t+=n.data;
   const hasMath=!!el.querySelector('math');const re=/(^|\s)([A-Ea-e])\s*\)\s*/g;const hits=[];let m;while(m=re.exec(t))hits.push({lab:m[2],L:m[2].toUpperCase(),i:m.index+m[1].length,e:m.index+m[0].length});
   if(!hits.length)return;
-  if(hits.length>=3){hits.forEach((h0,k)=>{const nx=hits[k+1],end=nx?nx.i:t.length,body=t.slice(h0.e,end).trim();if(!out[h0.L])out[h0.L]={text:body,math:hasMath,inline:true,lab:h0.lab,raw:t.slice(h0.i,end).trim()}})}
+  if(hits.length>=3||(hits.length===2&&hits[1].L.charCodeAt(0)===hits[0].L.charCodeAt(0)+1)){hits.forEach((h0,k)=>{const nx=hits[k+1],end=nx?nx.i:t.length,body=t.slice(h0.e,end).trim();if(!out[h0.L])out[h0.L]={text:body,math:hasMath,inline:true,lab:h0.lab,raw:t.slice(h0.i,end).trim()}})}
   else if(hits.length===1&&t.slice(0,hits[0].i).trim()===''){const h0=hits[0];if(!out[h0.L])out[h0.L]={text:t.slice(h0.e).trim(),math:hasMath,inline:false,lab:h0.lab}}});
  return out}
 const E=document.createElement('div');E.id='edM';E.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:center;justify-content:center';
