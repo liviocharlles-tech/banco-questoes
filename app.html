@@ -144,14 +144,14 @@ function yearOf(x){if(x.yr!==undefined)return x.yr;let y=null,m;const o=x.o||'',
 function sortRows(r){const s=$('#so')?$('#so').value:'rec';if(s==='orig')return r;
  const k=(x)=>{const y=yearOf(x);return y===null?(s==='rec'?-1:99999):y};
  return r.map((x,i)=>[x,i]).sort((a,b)=>{const ka=k(a[0]),kb=k(b[0]);return(s==='rec'?kb-ka:ka-kb)||a[1]-b[1]}).map(p=>p[0])}
-function filtered0(){const q=($('#q').value||'').toLowerCase(),st=$('#st').value,fo=$('#fo').value;
- return IDX.filter(x=>(!TOP||x.t===TOP)&&(!fo||window.instFinal(x)===fo)&&(!q||(x.x+' '+x.f+' '+x.t+' '+x.id).toLowerCase().includes(q))&&
+function filtered0(noTop){const q=($('#q').value||'').toLowerCase(),st=$('#st').value,fo=$('#fo').value;
+ return IDX.filter(x=>(noTop||!TOP||x.t===TOP)&&(!fo||window.instFinal(x)===fo)&&(!q||(x.x+' '+x.f+' '+x.t+' '+x.id).toLowerCase().includes(q))&&
   (st==='all'||(st==='new'&&!USED[x.id])||(st==='used'&&USED[x.id])||(st==='sel'&&SEL.has(x.id))||(st==='dup'&&DUPS[x.id])||(st==='cur'&&isCur(x))))}
 function filtered(){return sortRows(filtered0())}
-function topics(){const c={};IDX.forEach(x=>c[x.t]=(c[x.t]||0)+1);const ent=Object.entries(c).sort((a,b)=>b[1]-a[1]);
- $('#tops').innerHTML='<div class="tp'+(TOP?'':' on')+'" data-t="">Todos os conteúdos<span>'+IDX.length+'</span></div>'+ent.map(([t,n])=>'<div class="tp'+(TOP===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'<span>'+n+'</span></div>').join('');
+function topics(){const c={};const FR=filtered0(true);FR.forEach(x=>c[x.t]=(c[x.t]||0)+1);const ent=Object.entries(c).sort((a,b)=>b[1]-a[1]);
+ $('#tops').innerHTML='<div class="tp'+(TOP?'':' on')+'" data-t="">Todos os conteúdos<span>'+FR.length+'</span></div>'+ent.map(([t,n])=>'<div class="tp'+(TOP===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'<span>'+n+'</span></div>').join('');
  $('#tops').querySelectorAll('.tp').forEach(e=>e.onclick=()=>{TOP=e.dataset.t;PAGE=0;render(true)});
- $('#topSel').innerHTML='<option value="">Todos os conteúdos ('+IDX.length+')</option>'+ent.map(([t,n])=>'<option value="'+esc(t)+'"'+(TOP===t?' selected':'')+'>'+esc(t)+' ('+n+')</option>').join('')}
+ $('#topSel').innerHTML='<option value="">Todos os conteúdos ('+FR.length+')</option>'+ent.map(([t,n])=>'<option value="'+esc(t)+'"'+(TOP===t?' selected':'')+'>'+esc(t)+' ('+n+')</option>').join('')}
 function stChip(id){if(SEL.has(id))return'<span class="chip b-sel">✔ Selecionada</span>';if(USED[id])return'<span class="chip b-used">Usada em '+USED[id]+'</span>';return'<span class="chip b-new">Ainda não usada</span>'}
 function snippet(x){return esc((x.x||'').replace(/^\s*(Quest[ãa]o\s*\d+\s*[\.\):\-–]?|\(?\d{1,3}\s*(?:[º°o]\s*)?[\)\.\-–:])\s*/,'').slice(0,170))}
 function isCur(x){const now=new Date();if(x.c==='x'&&/^x[0-9a-z]{8}/.test(x.id)){const ts=parseInt(x.id.slice(1,9),36);if(ts>1.6e12&&ts<4e12&&now-ts<30*864e5&&now-ts>=-864e5)return'Adicionada recentemente'}
