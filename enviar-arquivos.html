@@ -1,0 +1,27 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enviar arquivos do Banco de Questões</title>
+<style>body{font:16px system-ui,Segoe UI,Arial,sans-serif;max-width:640px;margin:40px auto;padding:0 18px;line-height:1.5}
+button{padding:10px 16px;border:0;border-radius:10px;background:#2f6fed;color:#fff;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+#log{font:13px ui-monospace,Consolas,monospace;white-space:pre-wrap;background:#8881;padding:10px;border-radius:8px;margin-top:12px;min-height:60px}</style></head><body>
+<h1>Enviar arquivos</h1>
+<p>Escolha os arquivos <code>index.js</code>, <code>c259.js</code> e <code>c255.js</code> (pode marcar os três juntos, com Ctrl) e clique em Enviar.</p>
+<p id="quem">Verificando login…</p>
+<input type="file" id="arq" multiple accept=".js"> <button id="go" disabled>Enviar</button>
+<div id="log"></div>
+<script src="d/auth.js"></script>
+<script>
+const $=s=>document.querySelector(s),log=t=>{$('#log').textContent+=t+'\n'};
+window.onerror=(m)=>{log('ERRO na página: '+m)};
+let arq=[];
+try{
+ if(typeof BQAUTH==='undefined')throw new Error('auth.js não carregou');
+ if(!BQAUTH.logged()||!BQAUTH.session()){$('#quem').innerHTML='Você não está logado. <a href="index.html">Entrar</a> e depois volte aqui.'}
+ else $('#quem').textContent='Conta: '+BQAUTH.email();
+}catch(e){log('ERRO: '+e.message)}
+$('#arq').onchange=e=>{arq=[...e.target.files].filter(f=>/^(index|aulas|planejamento|c\d+)\.js$/.test(f.name));
+ $('#log').textContent='';log(arq.length+' arquivo(s) válido(s): '+arq.map(f=>f.name+' ('+Math.round(f.size/1024)+' KB)').join(', '));
+ $('#go').disabled=!arq.length};
+$('#go').onclick=async()=>{$('#go').disabled=true;let falhas=0;
+ for(const f of arq){try{await BQAUTH.putFile(f.name,f,'application/javascript');log('OK   '+f.name)}catch(e){falhas++;log('ERRO '+f.name+': '+(e&&e.message||e))}}
+ log(falhas?('Terminou com '+falhas+' erro(s).'):'Tudo enviado. Pode abrir o banco e atualizar com Ctrl+F5.');$('#go').disabled=false};
+</script></body></html>
