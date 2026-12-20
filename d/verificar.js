@@ -34,6 +34,9 @@ function altHtml(el,L,texto){const w=el.ownerDocument.createTreeWalker(el,NodeFi
  let acc='',n,hit=null,cutAt=0;while(n=w.nextNode()){const before=acc.length;acc+=n.data;const m=/^\s*([A-Ea-e])\s*\)/.exec(acc);if(m){if(m[1].toUpperCase()!==L)return false;hit=n;cutAt=m[0].length-before;break}if(acc.trim().length>3)return false}
  if(!hit)return false;hit.data=hit.data.slice(0,cutAt);let cur=hit;while(cur&&cur!==el){while(cur.nextSibling)cur.parentNode.removeChild(cur.nextSibling);cur=cur.parentNode}
  el.appendChild(el.ownerDocument.createTextNode(' '+texto));return true}
+function leafTexts(h){const d=new DOMParser().parseFromString('<div id="r">'+h+'</div>','text/html'),out=[];
+ d.querySelectorAll('p,li,td,th,div').forEach(el=>{if(el.id==='r'||el.querySelector('p,li,td,th,div'))return;
+  const w=d.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('math')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let t,txt='';while(t=w.nextNode())txt+=t.data;if(txt.trim())out.push(txt)});return out}
 function fixH(h,pairs){fixH.ch=false;const d=new DOMParser().parseFromString('<div id="r">'+h+'</div>','text/html');
  d.querySelectorAll('p,li,td,th,div').forEach(el=>{if(el.id==='r'||el.querySelector('p,li,td,th,div'))return;
   for(const c of pairs)if(c.alt&&altHtml(el,c.alt,c.texto))fixH.ch=true;
@@ -119,11 +122,18 @@ function panel(id){const S=document.querySelector('#pvS');if(!S)return;const s=S
  else if(s&&s.ver==='ok')h+='<div class="hint">✔ Verificada pela IA: questão e gabarito conferem.</div>';
  const man=(FIX[id]||[]).length&&!AUD[id];
  h+=''+
- '<details style="margin-top:10px"'+(man?' open':'')+'><summary style="cursor:pointer">✏️ Alterar o texto da questão</summary><div class="hint" style="margin:6px 0">Copie do enunciado o trecho errado (exatamente como aparece) e digite o certo. Vale para a tela e para o Word exportado.</div>'+
+ '<details style="margin-top:10px"'+(man?' open':'')+'><summary style="cursor:pointer">✏️ Alterar o texto da questão</summary><div class="hint" style="margin:6px 0">Edite o texto abaixo diretamente (uma linha por parágrafo; mantenha o mesmo número de linhas). Equações não aparecem aqui. Vale para a tela e para o Word exportado.</div><textarea id="vTxt" rows="9" style="width:100%;padding:8px;font:inherit;line-height:1.45" placeholder="Carregando o texto…" disabled></textarea><div class="acts"><button class="p" id="vSalvaTxt" disabled>Salvar texto editado</button></div>'+
  '<div class="hint" style="margin:10px 0 4px"><b>Ou trocar qualquer trecho:</b></div>'+
  '<input type="text" id="vDe" placeholder="Trecho a trocar (ex.: a3 + a5)" style="width:100%;margin-bottom:6px"><input type="text" id="vPara" placeholder="Trocar por (ex.: a3 + a4)" style="width:100%"><div class="acts"><button class="p" id="vTroca">Trocar</button>'+(man?'<button id="vDesf">Desfazer alterações de texto</button>':'')+'</div>'+
- (man?'<div class="hint">Alterações feitas: '+FIX[id].map(c=>'“'+esc(c.de)+'” → “'+esc(c.para)+'”').join('; ')+'</div>':'')+'</details></div>';S.insertAdjacentHTML('beforeend',h);
+ (man?'<div class="hint">Alterações feitas: '+FIX[id].map(c=>c.alt?'alternativa '+esc(c.alt)+' → “'+esc(c.texto)+'”':'“'+esc(c.de)+'” → “'+esc(c.para)+'”').join('; ')+'</div>':'')+'</details></div>';S.insertAdjacentHTML('beforeend',h);
  const on=(i,f)=>{const b=S.querySelector('#'+i);if(b)b.onclick=f};
+ (function(){const T=S.querySelector('#vTxt'),SB=S.querySelector('#vSalvaTxt');if(!T)return;let orig=[];
+  getQ(byId(id)).then(q=>{orig=leafTexts((q&&q.h)||'');T.value=orig.map(t=>t.replace(/\s*\n\s*/g,' ')).join('\n');T.placeholder='';T.disabled=false;SB.disabled=false}).catch(()=>{T.placeholder='Não consegui carregar o texto.'});
+  SB.onclick=async()=>{const nl=T.value.split('\n');if(nl.length!==orig.length){toast('Mantenha o mesmo número de linhas ('+orig.length+'). Para trocar partes, use o campo “Trocar qualquer trecho”.');return}
+   const pairs=[];orig.forEach((o,i)=>{const oo=o.replace(/\s*\n\s*/g,' ');if(nl[i]!==oo&&(nl[i].trim()||!oo.trim()))pairs.push({de:o,para:nl[i]})});
+   if(!pairs.length){toast('Nada foi alterado.');return}
+   const q=await getQ(byId(id));fixH(q.h,pairs);if(!fixH.ch){toast('Não consegui aplicar a alteração.');return}
+   FIX[id]=[...(FIX[id]||[]),...pairs];if(SOL[id])SOL[id].rev=false;saveV();refreshX(id);toast('Texto alterado.');showPreview(id,true);updRow(id)}})();
  on('vUndo',()=>undo(id));on('vDel',()=>{if(window.deleteQ)window.deleteQ(id)});on('vEdAlt',()=>openEd(id));
  on('vTroca',async()=>{const de=S.querySelector('#vDe').value.trim(),para=S.querySelector('#vPara').value;if(!de){toast('Digite o trecho que será trocado.');return}
   const q=await getQ(byId(id));fixH(q.h,[{de,para}]);if(!fixH.ch){toast('Trecho não encontrado. Copie exatamente como aparece no enunciado.');return}
