@@ -333,7 +333,7 @@ window.openExport=function(ids,getQ,IDX,done){
  $('#exGo').onclick=async()=>{
   const o={name:clean($('#exName').value)||('Lista de questões - '+stamp),school:$('#exSchool').value.trim()||DEF.school,serie:$('#exSerie').value.trim()||DEF.serie,prof:$('#exProf').value.trim()||DEF.prof,t1:$('#exT1').value,t2:$('#exT2').value,start:parseInt($('#exStart').value)||1,cols:+$('#exCols').value||2,used:$('#exUsed').checked,sel:$('#exHdr').value,tipo:$('#exTipo').value,vers:+$('#exVers').value||1,pag:$('#exPag').checked};if(o.tipo==='adaptada'){if(!/adaptad/i.test(o.name))o.name+=' - ADAPTADA';if(o.t1.trim()&&!/adaptad/i.test(o.t1))o.t1=o.t1.trim()+' – ADAPTADA'}
   o.size=o.tipo==='adaptada'?28:o.tipo==='avaliacao'?22:20;o.adapt=o.tipo==='adaptada';
-  saveCfg(Object.assign({},o,{name:undefined}));const b=$('#exGo');b.disabled=true;b.textContent='Montando…';
+  saveCfg(Object.assign({},o,{name:undefined,t1:o.adapt?o.t1.replace(/\s*[–-]\s*ADAPTADA\s*$/i,''):o.t1,tipo:o.adapt?'ficha':o.tipo}));const b=$('#exGo');b.disabled=true;b.textContent='Montando…';
   try{const files=[];const L='ABCDE';const seen=new Set([ids.join()]);
    for(let v=0;v<o.vers;v++){let order=ids.slice();
     if(v>0){for(let t=0;t<50;t++){order=shuffle(ids);if(!seen.has(order.join())||ids.length<3)break}seen.add(order.join())}
