@@ -1,0 +1,26 @@
+/* Login do Banco de Questões (Supabase Auth + Storage privado). Só a chave pública (anon) fica aqui. */
+(function(){
+const URL='https://wzfstallegpihgihiefg.supabase.co';
+const KEY='sb_publishable_TcrH8oRXCNM3x_AMbK9MPA_p9Mt4nRn';
+const SK='bq_sess';
+function get(){try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(e){return null}}
+function put(s){try{if(s)localStorage.setItem(SK,JSON.stringify(s));else localStorage.removeItem(SK)}catch(e){}}
+function norm(j){return{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:(j.user&&j.user.email)||''}}
+async function login(email,senha){
+ const r=await fetch(URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:senha})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||'Falha no login');
+ const s=norm(j);put(s);return s}
+function refreshSync(s){
+ try{const x=new XMLHttpRequest();x.open('POST',URL+'/auth/v1/token?grant_type=refresh_token',false);x.setRequestHeader('apikey',KEY);x.setRequestHeader('Content-Type','application/json');x.send(JSON.stringify({refresh_token:s.refresh}));
+  if(x.status===200){const n=norm(JSON.parse(x.responseText));if(!n.email)n.email=s.email;put(n);return n}}catch(e){}
+ put(null);return null}
+function session(){let s=get();if(!s)return null;if(s.exp-Date.now()<90000)s=refreshSync(s);return s}
+function token(){const s=session();return s?s.access:null}
+function headers(){const t=token();return{apikey:KEY,Authorization:'Bearer '+(t||KEY)}}
+function objUrl(nome){return URL+'/storage/v1/object/banco-questoes/'+nome}
+function getTextSync(nome){const x=new XMLHttpRequest();x.open('GET',objUrl(nome),false);const h=headers();for(const k in h)x.setRequestHeader(k,h[k]);x.send();return{status:x.status,text:x.responseText}}
+async function getText(nome){const r=await fetch(objUrl(nome),{headers:headers()});if(!r.ok)throw new Error('HTTP '+r.status+' em '+nome);return r.text()}
+async function putFile(nome,blob,tipo){const r=await fetch(objUrl(nome),{method:'POST',headers:Object.assign({'x-upsert':'true','Content-Type':tipo||'application/javascript'},headers()),body:blob});if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));return true}
+function logout(){put(null);location.replace('index.html')}
+window.BQAUTH={login,session,token,logged:()=>!!get(),email:()=>(get()||{}).email||'',getTextSync,getText,putFile,logout};
+})();

@@ -1,0 +1,30 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banco de Questões — Entrar</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px system-ui,Segoe UI,Arial,sans-serif;background:#f3f5f9;color:#1b2430}
+@media (prefers-color-scheme:dark){body{background:#12161c;color:#e8ecf1}.bx{background:#1c222b!important}input{background:#12161c!important;color:inherit!important;border-color:#3a4452!important}}
+.bx{background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:28px 26px;width:min(380px,92vw)}
+h1{font-size:20px;margin:0 0 4px}p{margin:0 0 18px;color:#6b7686;font-size:14px}
+label{display:block;font-size:13px;margin:12px 0 4px;color:#6b7686}
+input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd3de;border-radius:10px;font:inherit}
+button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:10px;background:#2f6fed;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}#msg{margin-top:12px;font-size:14px;color:#c0392b;min-height:18px}
+</style></head><body>
+<form class="bx" id="f" autocomplete="on">
+<h1>Banco de Questões</h1><p>Matemática · acesso restrito</p>
+<label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+<label for="se">Senha</label><input id="se" type="password" autocomplete="current-password" required>
+<button id="b" type="submit">Entrar</button><div id="msg" role="alert"></div>
+</form>
+<script src="d/auth.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+try{const e=localStorage.getItem('bq_email');if(e)$('#em').value=e}catch(x){}
+if(BQAUTH.logged()&&BQAUTH.session()){location.replace('app.html')}
+$('#f').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('#b');b.disabled=true;$('#msg').textContent='';
+ try{await BQAUTH.login($('#em').value.trim(),$('#se').value);try{localStorage.setItem('bq_email',$('#em').value.trim())}catch(x){}location.replace('app.html')}
+ catch(e){$('#msg').textContent=/Invalid login/i.test(e.message)?'E-mail ou senha incorretos.':e.message;b.disabled=false}});
+})();
+</script></body></html>

@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enviar dados do Banco de Questões</title>
+<style>body{font:16px system-ui,Segoe UI,Arial,sans-serif;max-width:640px;margin:40px auto;padding:0 18px;line-height:1.5}
+button{padding:10px 16px;border:0;border-radius:10px;background:#2f6fed;color:#fff;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.6}
+progress{width:100%;height:18px;margin:14px 0}#log{font:13px ui-monospace,Consolas,monospace;white-space:pre-wrap;max-height:260px;overflow:auto;background:#8881;padding:10px;border-radius:8px}</style></head><body>
+<h1>Enviar dados do banco</h1>
+<p>Escolha a pasta <b>dados</b> (a que tem os arquivos <code>index.js</code> e <code>c0.js, c1.js…</code>). Eles vão para o armazenamento privado e só abrem para quem entrou com login autorizado.</p>
+<p id="quem"></p>
+<input type="file" id="pasta" webkitdirectory multiple> <button id="go" disabled>Enviar</button>
+<progress id="p" value="0" max="1"></progress><div id="st"></div><div id="log"></div>
+<script src="d/auth.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+if(!BQAUTH.logged()||!BQAUTH.session()){location.replace('index.html')}
+$('#quem').textContent='Conta: '+BQAUTH.email();
+let arq=[];
+$('#pasta').onchange=e=>{arq=[...e.target.files].filter(f=>/^(index|aulas|planejamento|c\d+)\.js$/.test(f.name));$('#st').textContent=arq.length+' arquivo(s) encontrados';$('#go').disabled=!arq.length};
+$('#go').onclick=async()=>{$('#go').disabled=true;let ok=0,falhas=[];$('#p').max=arq.length;
+ const fila=arq.slice();
+ async function w(){while(fila.length){const f=fila.shift();let t=0;for(;t<3;t++){try{await BQAUTH.putFile(f.name,f,'application/javascript');break}catch(e){if(t==2){falhas.push(f.name);$('#log').textContent+='ERRO '+f.name+': '+e.message+'\n'}}}
+  if(t<3&&!falhas.includes(f.name))ok++;$('#p').value=ok+falhas.length;$('#st').textContent=ok+' de '+arq.length+' enviados'+(falhas.length?' · '+falhas.length+' com erro':'')}}
+ await Promise.all([w(),w(),w()]);
+ $('#st').textContent=falhas.length?('Terminou com '+falhas.length+' erro(s). Envie de novo para completar.'):'Tudo enviado ('+ok+' arquivos). Pode abrir o banco.';$('#go').disabled=false};
+</script></body></html>
