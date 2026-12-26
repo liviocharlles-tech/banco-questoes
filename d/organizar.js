@@ -144,5 +144,5 @@ $$('#oNmDel').onclick=()=>{const ids=[...q3.querySelectorAll('input:checked')].m
 /* chave da API única: qualquer campo de chave grava em bq_key assim que é preenchido */
 {const sv=e=>{const t=e.target;if(t&&t.matches&&t.matches('#oKey,#vKey,#lKey,#iaKey')){const v=t.value.trim();if(v&&v.length>20){try{localStorage.setItem('bq_key',v)}catch(x){}}}};document.addEventListener('input',sv,true);document.addEventListener('change',sv,true)}
 const bIA=document.querySelector('#bIA');
-if(bIA){const b=document.createElement('button');b.id='bOrg';b.textContent='🧹 Organizar';b.onclick=open;bIA.before(b)}
+if(bIA){const b=document.createElement('button');b.id='bOrg';b.textContent='Organizar';b.onclick=open;bIA.before(b)}
 })();

@@ -7,7 +7,7 @@ const SYS='Você é um professor de Matemática experiente em adaptação de ava
 const NIV={leve:'LEVE: mantenha as questões, mas reescreva o enunciado com frases curtas e vocabulário simples; retire informações desnecessárias; mantenha os números.',
  media:'MÉDIA: frases curtas e vocabulário simples E números mais fáceis (inteiros, valores redondos), com no máximo 2 etapas de raciocínio.',
  forte:'FORTE: uma única ideia por questão, enunciado bem curto (no máximo 3 frases), números pequenos e inteiros, contexto concreto do dia a dia, 1 ou 2 etapas de cálculo, distratores bem distintos.'};
-const B=document.createElement('button');B.id='bAdapt';B.textContent='🧩 Adaptar seleção (mais simples)';B.disabled=true;B.title='Cria uma versão simplificada e com menos questões das selecionadas';
+const B=document.createElement('button');B.id='bAdapt';B.textContent='Adaptar';B.disabled=true;B.title='Cria uma versão simplificada e com menos questões das selecionadas';
 const be=Q('#bExp');if(be)be.parentNode.insertBefore(B,be);
 const M=document.createElement('div');M.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;display:none;align-items:center;justify-content:center';
 M.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:14px;width:min(780px,96vw);max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)"><h2 style="margin:0 0 4px;font-size:18px">🧩 Adaptar avaliação para uma forma mais simples</h2><div class="hint" id="adInfo"></div>'+

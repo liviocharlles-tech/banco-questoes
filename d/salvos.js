@@ -23,4 +23,4 @@ function show(){const l=lst();
    try{localStorage.setItem('bq_exp',JSON.stringify(x.o))}catch(e){}
    SEL=new Set(ok);save();render();try{pvSel()}catch(e){}close();
    toast(ok.length+' questões selecionadas. Corrija o que precisar e clique em Exportar.');setTimeout(()=>{const e=$('#bExp');if(e&&!e.disabled)e.click()},150)}})}
-const bIA=$('#bIA');if(bIA){const b=document.createElement('button');b.id='bSalvos';b.textContent='📁 Salvos';b.title='Provas e fichas já exportadas: corrigir ou reimprimir';b.onclick=show;bIA.before(b)}})();
+const bIA=$('#bIA');if(bIA){const b=document.createElement('button');b.id='bSalvos';b.textContent='Salvos';b.title='Provas e fichas já exportadas: corrigir ou reimprimir';b.onclick=show;bIA.before(b)}})();

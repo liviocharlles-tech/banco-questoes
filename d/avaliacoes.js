@@ -5,7 +5,7 @@ const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){retu
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
 const e2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 window.bqGuardarAvaliacao=function(ids,nome){const L=ls('bq_provas','[]');L.unshift({nome,data:new Date().toLocaleDateString('pt-BR'),ids:[...ids]});try{localStorage.setItem('bq_provas',JSON.stringify(L.slice(0,200)))}catch(e){}};
-const B=document.createElement('button');B.id='bAval';B.textContent='📂 Carregar avaliação já criada';B.title='Seleciona de uma vez as questões de uma avaliação feita antes';
+const B=document.createElement('button');B.id='bAval';B.textContent='Carregar';B.title='Seleciona de uma vez as questões de uma avaliação feita antes';
 const ref=Q('#bAdapt')||Q('#bExp');if(ref)ref.parentNode.insertBefore(B,ref);
 const M=document.createElement('div');M.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;display:none;align-items:center;justify-content:center';
 M.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:14px;width:min(680px,96vw);max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3)"><h2 style="margin:0 0 4px;font-size:18px">📂 Carregar avaliação já criada</h2><div class="hint">As questões da avaliação escolhida entram na seleção. Depois você pode adaptar (🧩) ou gerar a prova de novo.</div>'+

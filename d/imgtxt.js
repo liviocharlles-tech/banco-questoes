@@ -86,7 +86,7 @@ $$('#iDel').onclick=()=>{if(!CAND.length)return;if(!confirm('Apagar '+CAND.lengt
 $$('#iStop').onclick=()=>{STOP=true;log('Parando…')};
 $$('#iUndo').onclick=async()=>{if(!Object.keys(FIX).length){log('Nada para desfazer.');return}if(!confirm('Voltar todas as questões convertidas para a imagem original?'))return;await dbClear();FIX={};log('Conversões desfeitas.');updInfo();try{render()}catch(e){}};
 
-const bIA=document.querySelector('#bIA');if(bIA){const b=document.createElement('button');b.id='bImg';b.textContent='🔤 Imagem → texto';b.onclick=open;bIA.before(b)}
+const bIA=document.querySelector('#bIA');if(bIA){const b=document.createElement('button');b.id='bImg';b.textContent='Imagem→texto';b.onclick=open;bIA.before(b)}
 window.openImgTxt=open;
 /* eliminação automática única: varre o banco todo e oculta as questões que são só imagem */
 (async function auto(){try{if(localStorage.getItem('bq_auto_img'))return}catch(e){return}

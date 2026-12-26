@@ -89,6 +89,6 @@ $$('#lGo').onclick=async()=>{
 
 /* botões de abrir */
 const bIA=document.querySelector('#bIA');
-if(bIA){const b=document.createElement('button');b.id='bLote';b.textContent='✨ Resolver em lote';b.onclick=open;bIA.before(b)}
+if(bIA){const b=document.createElement('button');b.id='bLote';b.textContent='Resolver';b.title='Resolver em lote com IA';b.onclick=open;bIA.before(b)}
 window.openLote=open;
 })();

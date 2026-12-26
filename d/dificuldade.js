@@ -16,7 +16,7 @@ window.difExport=()=>D;
 function mkFilter(){const fo=$('#fo');if(!fo||$('#fd'))return;const s=document.createElement('select');s.id='fd';s.innerHTML='<option value="">Todas as dificuldades</option><option value="1">🟢 Fácil</option><option value="2">🟡 Média</option><option value="3">🔴 Difícil</option><option value="0">Sem classificação</option>';
  s.style.marginLeft='6px';fo.insertAdjacentElement('afterend',s);s.onchange=()=>{FD=s.value;if(window.render)render(true)}}
 /* menu ⋯ */
-function mkMenu(){const p=document.querySelector('#mn .pop');if(!p||$('#bDif'))return;const b=document.createElement('button');b.id='bDif';b.textContent='🎯 Classificar dificuldade (IA)';b.onclick=()=>{$('#mn').open=false;abrir()};p.appendChild(b)}
+function mkMenu(){const p=document.querySelector('#mn .pop');if(!p||$('#bDif'))return;const b=document.createElement('button');b.id='bDif';b.textContent='Classificar dificuldade (IA)';b.onclick=()=>{$('#mn').open=false;abrir()};p.appendChild(b)}
 const getKey=()=>{try{return localStorage.getItem('bq_key')||''}catch(e){return''}};
 const getModel=()=>{try{return localStorage.getItem('bq_model')||'claude-sonnet-5-5'}catch(e){return'claude-sonnet-5-5'}};
 const SYS='Você é professor de Matemática do Ensino Médio brasileiro. Classifique o NÍVEL DE DIFICULDADE de cada questão para alunos do Ensino Médio: 1 = Fácil (uma etapa, aplicação direta de fórmula ou leitura simples), 2 = Média (duas ou três etapas, exige interpretar o enunciado ou combinar conceitos), 3 = Difícil (várias etapas, raciocínio não direto, cálculo longo ou conceito avançado). Responda SOMENTE com JSON: {"n":[{"id":"q0001","d":1}, ...]} com todos os ids recebidos.';

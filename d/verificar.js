@@ -183,5 +183,5 @@ $$('#vGo').onclick=async()=>{const key=$$('#vKey').value.trim(),model=$$('#vMod'
   $$('#vBar').style.width=(100*done/list.length)+'%';$$('#vPr').textContent=done+' de '+list.length+' · conferem '+ok+' · corrigidas '+fix+' · para revisar '+rev+' · falhas '+fail+' · custo real ≈ US$ '+cost.toFixed(3)}};
  await Promise.all(Array.from({length:par},worker));saveV();RUN=false;$$('#vGo').disabled=false;$$('#vStop').disabled=true;
  log('Fim. Conferem '+ok+', corrigidas '+fix+', para revisar '+rev+', falhas '+fail+'. Custo ≈ US$ '+cost.toFixed(3)+'.'+(rev?' Use o filtro “Revisar (IA apontou problema)”.':''));info();render();if(ACT)showPreview(ACT,true)};
-const bIA=document.querySelector('#bIA');if(bIA){const b=document.createElement('button');b.id='bVer';b.textContent='🔎 Verificar';b.onclick=open;bIA.before(b)}
+const bIA=document.querySelector('#bIA');if(bIA){const b=document.createElement('button');b.id='bVer';b.textContent='Verificar';b.onclick=open;bIA.before(b)}
 })();
