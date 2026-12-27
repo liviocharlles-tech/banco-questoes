@@ -1,0 +1,68 @@
+/* Visual: letra ajustável (A− / A+), questão mais legível, cartões com fonte e gabarito coloridos, barra fixa de seleção no celular */
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS=window.localStorage;
+let fs=1;try{fs=Math.min(1.6,Math.max(.8,parseFloat(LS.getItem('bq_fs'))||1))}catch(e){}
+const apply=()=>{document.documentElement.style.setProperty('--fs',fs);try{LS.setItem('bq_fs',String(fs))}catch(e){}};apply();
+const css=`
+.body{font-size:calc(16px*var(--fs,1))!important;line-height:1.7}
+.body p{margin:8px 0}
+.body p.alt:not(.gab){padding:6px 10px;border-radius:10px;background:var(--bg);margin:5px 0}
+.body p.alt.gab{padding:6px 10px;margin:5px 0;border-radius:10px}
+.r2{font-size:calc(13.5px*var(--fs,1))}
+.fsz{display:inline-flex;gap:4px;align-items:center}
+.fsz button{padding:3px 9px;font-weight:700;border-radius:8px;line-height:1.2}
+.fsz .m{font-size:12px}.fsz .g{font-size:17px}
+.row .fonte{font-size:11.5px;color:var(--mut);background:var(--bg);border-radius:6px;padding:0 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.gok{background:var(--okS);color:var(--ok);border-color:var(--ok);font-weight:700}
+.chip.gcf{background:#fff4d6;color:#8a5a00;border-color:#f3c668;font-weight:700}
+@media(prefers-color-scheme:dark){.chip.gcf{background:#3a2d10;color:#ffd27a;border-color:#7a5a20}}
+#bqBar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:25;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(16,24,40,.14)}
+#bqBar .n{flex:1;font-size:13.5px;line-height:1.2;color:var(--mut)}#bqBar .n b{display:block;font-size:17px;color:var(--ink)}
+#bqBar button{border:0;border-radius:12px;padding:11px 14px;font-weight:700;font-size:14px;color:#fff;white-space:nowrap}
+#bqBar .v{background:linear-gradient(135deg,#ff8a1f,#f25c05)}
+#bqBar .l{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#bqBar .g{background:var(--pri)}
+@media(max-width:820px){
+ body.bar-on #bqBar{display:flex}
+ body.bar-on #list{padding-bottom:84px}
+ body.bar-on .toast{bottom:90px}
+ .body{font-size:calc(17.5px*var(--fs,1))!important}
+ .body p.alt:not(.gab){padding:10px 12px;margin:7px 0}
+ .body p.alt.gab{padding:10px 12px;margin:7px 0}
+ .row{padding:12px}
+ .row .ck input{width:22px;height:22px}
+ .chip{font-size:12px;padding:1px 9px}
+ #pv{padding-bottom:30px}
+}`;
+const st=document.createElement('style');st.id='visualcss';st.textContent=css;document.head.appendChild(st);
+
+/* A− / A+ dentro do cabeçalho de cada questão aberta */
+function fszBox(){const d=document.createElement('span');d.className='fsz';d.innerHTML='<button type="button" class="m" title="Diminuir a letra">A−</button><button type="button" class="g" title="Aumentar a letra">A+</button>';
+ const [m,g]=d.querySelectorAll('button');m.onclick=()=>{fs=Math.max(.8,+(fs-.1).toFixed(2));apply()};g.onclick=()=>{fs=Math.min(1.6,+(fs+.1).toFixed(2));apply()};return d}
+/* marca alternativas e coloca a fonte nos cartões */
+function altMark(){$$('#pvBox .body p').forEach(p=>{if(/^\s*[A-E]\)/.test(p.textContent))p.classList.add('alt')})}
+function pvHead(){const h=$('#pvBox .pvh');if(h&&!h.querySelector('.fsz')){const sp=h.querySelector('.sp');h.insertBefore(fszBox(),sp||null)}}
+function rows(){
+ $$('#list .row').forEach(r=>{
+  if(!r.dataset.fv){r.dataset.fv=1;
+   let x=null;try{x=byId(r.dataset.id)}catch(e){}
+   const r1=r.querySelector('.r1');
+   if(x&&r1&&(x.f||x.o)){const f=document.createElement('span');f.className='fonte';f.textContent=String(x.f||x.o).replace(/\s+/g,' ').slice(0,46);f.title=String(x.f||'')+(x.o?' · '+x.o:'');r1.appendChild(f)}}
+  r.querySelectorAll('.chip.b-g').forEach(c=>{const t=c.textContent;if(/^Gab\./.test(t)){c.classList.toggle('gcf',/conferir/.test(t));c.classList.toggle('gok',!/conferir/.test(t))}})});
+}
+/* barra fixa de seleção (celular) */
+const bar=document.createElement('div');bar.id='bqBar';
+bar.innerHTML='<button type="button" class="v" id="bqBarV">← Voltar</button><span class="n"><b id="bqBarN">0</b>selecionadas</span><button type="button" class="l" id="bqBarL">Limpar</button><button type="button" class="g" id="bqBarG">Gerar prova</button>';
+document.body.appendChild(bar);
+$('#bqBarV').onclick=()=>{const v=$('#bqVoltar');if(v)v.click()};
+$('#bqBarL').onclick=()=>{const c=$('#bClr');if(c)c.click()};
+$('#bqBarG').onclick=()=>{const g=$('#bExp');if(g&&!g.disabled)g.click()};
+function barra(){
+ const n=parseInt(($('#sSel')||{}).textContent)||0,pv=$('#pv'),pvOpen=pv&&pv.classList.contains('open'),tab=($('#tabs .tab.on')||{dataset:{tab:'fichas'}}).dataset.tab;
+ $('#bqBarN').textContent=n;document.body.classList.toggle('bar-on',n>0&&!pvOpen&&tab==='fichas')}
+let t=null;const geral=()=>{clearTimeout(t);t=setTimeout(()=>{rows();altMark();pvHead();barra()},40)};
+['list','pvBox','pv','tabs'].forEach(id=>{const e=document.getElementById(id);if(e)new MutationObserver(geral).observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})});
+const ss=$('#sSel');if(ss)new MutationObserver(geral).observe(ss,{childList:true,characterData:true,subtree:true});
+window.addEventListener('resize',geral);geral();setTimeout(geral,600);setTimeout(geral,2000);
+})();
