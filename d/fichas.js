@@ -64,16 +64,16 @@ async function minhas(){
   box.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const f=L[b.dataset.x];if(!confirm('Excluir a ficha "'+f.titulo+'" e todas as respostas dos estudantes? Não dá para desfazer.'))return;try{await rest('DELETE','bq_ficha?id=eq.'+f.id);m.remove();minhas()}catch(e){alert(e.message)}});
  }catch(e){m.querySelector('.m').textContent='Erro: '+e.message}}
 
-function editarPrazo(f){
+function editarPrazo(f,volta){volta=volta||minhas;
  const loc=f.prazo?new Date(new Date(f.prazo).getTime()-new Date(f.prazo).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
  const m=modal(`<h2>⏰ Prazo — ${esc(f.titulo)}</h2><div class="m">${f.prazo?'Prazo atual: '+new Date(f.prazo).toLocaleString('pt-BR'):'Esta ficha está sem prazo.'}</div>
  <label>Novo prazo</label><input type="datetime-local" id="fcNP" value="${loc}">
  <div id="fcM" class="m" style="min-height:20px;margin-top:8px"></div>
  <button class="bt" id="fcSv">Salvar prazo</button><button class="bt s" id="fcSp">Sem prazo</button><button class="bt s" id="fcCa">Cancelar</button>`);
- const salvar=async v=>{try{await rest('PATCH','bq_ficha?id=eq.'+f.id,{prazo:v});m.remove();minhas()}catch(e){m.querySelector('#fcM').textContent='Erro: '+e.message}};
+ const salvar=async v=>{try{await rest('PATCH','bq_ficha?id=eq.'+f.id,{prazo:v});m.remove();volta()}catch(e){m.querySelector('#fcM').textContent='Erro: '+e.message}};
  m.querySelector('#fcSv').onclick=()=>{const v=m.querySelector('#fcNP').value;if(!v){m.querySelector('#fcM').textContent='Escolha uma data e hora, ou use “Sem prazo”.';return}salvar(new Date(v).toISOString())};
  m.querySelector('#fcSp').onclick=()=>salvar(null);
- m.querySelector('#fcCa').onclick=()=>{m.remove();minhas()}}
+ m.querySelector('#fcCa').onclick=()=>{m.remove();volta()}}
 
 async function resultados(f){
  const m=modal(`<h2>Resultados — ${esc(f.titulo)}</h2><div class="m">Carregando…</div>`);
@@ -81,7 +81,7 @@ async function resultados(f){
   box.innerHTML=`<h2>Resultados — ${esc(f.titulo)}</h2><table><thead><tr><th>Estudante</th><th>Turma</th><th>Andamento</th><th>Nota</th><th></th></tr></thead><tbody>`+(L.map((a,i)=>`<tr><td>${esc(a.nome||a.email)}<div class="m">${esc(a.email)}</div></td><td>${esc(a.turma||'')}</td><td>${a.enviado?'✅ enviou':(a.respondidas?'✏️ '+a.respondidas+'/'+a.total:'— não começou')}</td><td>${a.enviado?a.acertos+'/'+a.total:''}${NF[String(a.email).toLowerCase()]?'<div class="m">📷 '+NF[String(a.email).toLowerCase()]+'</div>':''}</td><td><button class="bt s" data-d="${i}">Ver respostas</button></td></tr>`).join('')||'<tr><td colspan="5">Nenhum estudante cadastrado nessas turmas/e-mails. Libere-os em ⋯ → Usuários.</td></tr>')+'</tbody></table><div style="margin-top:10px"><button class="bt" id="fcIAT">🤖 Corrigir com IA todos os que enviaram</button><button class="bt g" id="fcENT">✔ Confirmar e enviar todos os rascunhos</button></div><div class="m" id="fcSt2" style="min-height:20px"></div><button class="bt s" id="fcV">Voltar</button>';
   box.querySelector('#fcIAT').onclick=async e=>{const st=box.querySelector('#fcSt2');e.target.disabled=true;let n=0,er=0;try{for(const a of L.filter(x=>x.enviado)){const r=await iaAluno(f,a,t=>st.textContent=t);n+=r.n;er+=r.erros}st.textContent='🤖 '+n+' questão(ões) corrigida(s) em rascunho'+(er?' ('+er+' com erro)':'')+'. Abra cada estudante em “Ver respostas” para conferir, ou confirme tudo abaixo.'}catch(err){st.textContent='Erro: '+err.message}e.target.disabled=false};
   box.querySelector('#fcENT').onclick=async()=>{const st=box.querySelector('#fcSt2');if(!confirm('Enviar aos estudantes TODOS os rascunhos de correção desta ficha? Eles passam a ver status e comentários. Recomendo conferir antes.'))return;try{const n=await BQAUTH.rpc('bq_ficha_liberar',{p_id:f.id,p_email:null});st.textContent='✔ '+n+' correção(ões) enviada(s).'}catch(err){st.textContent='Erro: '+err.message}};
-  box.querySelector('#fcV').onclick=()=>{m.remove();minhas()};
+  box.querySelector('#fcV').onclick=()=>{m.remove();if(window.bqAtivRecarregar&&document.getElementById('pFichas').classList.contains('vA'))bqAtivRecarregar();else minhas()};
   box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>detalhe(f,L[b.dataset.d],m))}catch(e){m.querySelector('.m').textContent='Erro: '+e.message}}
 
 async function rget(path){const r=await fetch(REST+path,{headers:H()});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -135,5 +135,5 @@ function menu(){const p=document.querySelector('.menu .pop');if(!p||document.get
  const b=document.createElement('button');b.id='bqFichas';b.textContent='📋 Minhas fichas (estudantes)';b.onclick=minhas;
  p.insertBefore(b,p.firstChild);p.insertBefore(a,p.firstChild)}
 document.addEventListener('DOMContentLoaded',menu);setTimeout(menu,800);setTimeout(menu,2500);
-window.bqFichaCriar=criar;window.bqFichasMinhas=minhas;
+window.bqFichaApi={resultados,editarPrazo,rest};window.bqFichaCriar=criar;window.bqFichasMinhas=minhas;
 })();
