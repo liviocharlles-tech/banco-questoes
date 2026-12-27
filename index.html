@@ -13,7 +13,7 @@ button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:10px;backg
 .lk{display:block;margin:14px auto 0;background:none!important;color:#2f6fed;width:auto;padding:4px;font-weight:500;font-size:14px}
 #ok{margin-top:12px;font-size:14px;color:#1c8a4d}.hid{display:none}
 button:disabled{opacity:.6;cursor:wait}#msg{margin-top:12px;font-size:14px;color:#c0392b;min-height:18px}
-</style><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b5fb0"></head><body>
+</style><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b5fb0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head><body>
 <form class="bx" id="f" autocomplete="on">
 <h1>Banco de Questões</h1><p>Matemática · acesso restrito</p>
 <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
@@ -76,4 +76,4 @@ $('#f3').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('#b3
   $('#ok3').textContent='Conta criada. Confirme o e-mail pelo link que enviamos (veja também o spam) e depois entre.'}
  catch(e){$('#msg3').textContent=/already|registered/i.test(e.message)?'Esse e-mail já tem conta. Use "Esqueci a senha" se precisar.':e.message}b.disabled=false});
 })();
-</script></body></html>
+</script><script src="d/instalar.js?v=1"></script></body></html>
