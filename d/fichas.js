@@ -22,16 +22,25 @@ async function criar(){
  const m=modal(`<h2>📤 Criar ficha para estudantes</h2><div class="m">${ids.length} questão(ões) selecionada(s)${sem?` · <b>${sem} sem gabarito</b> (não contarão na nota)`:''}</div>
  <label>Título</label><input type="text" id="fcT" value="Ficha de Matemática — ${hoje}">
  <label>Instruções (opcional)</label><textarea id="fcI" rows="2" placeholder="Ex.: Resolva no caderno, marque a alternativa e envie a foto do cálculo."></textarea>
- <label>Quem recebe? Turmas e/ou e-mails de estudantes, separados por vírgula</label><input type="text" id="fcA" placeholder="ex.: 3º A, 3º B, aluno@email.com">
+ <label>Quem recebe? Marque as turmas e/ou estudantes cadastrados</label>
+ <div id="fcL" class="m" style="max-height:190px;overflow:auto;border:1px solid #c5cddd;border-radius:8px;padding:8px">Carregando cadastrados…</div>
+ <label style="margin-top:8px">Outros e-mails ou turmas (opcional, separados por vírgula)</label><input type="text" id="fcA" autocomplete="off" placeholder="ex.: 3º A, aluno@email.com">
  <label>Prazo (opcional)</label><input type="datetime-local" id="fcP">
  <label><input type="checkbox" id="fcG" checked> Mostrar gabarito e nota ao estudante depois que ele enviar</label>
  <div id="fcM" class="m" style="min-height:20px;margin-top:8px"></div>
  <button class="bt" id="fcOk">Publicar ficha</button><button class="bt s" id="fcX">Cancelar</button>`);
  m.querySelector('#fcX').onclick=()=>m.remove();
+ (async()=>{const box=m.querySelector('#fcL');try{const L=await BQAUTH.rpc('bq_alunos_listar',{})||[];
+  if(!L.length){box.innerHTML='Nenhum estudante cadastrado ainda. Libere-os em ⋯ → 👥 Usuários e permissões, ou digite abaixo.';return}
+  const T={};L.forEach(a=>{const t=(a.turma||'').trim();if(t)(T[t]=T[t]||[]).push(a)});
+  box.innerHTML='<b>Turmas</b>'+(Object.keys(T).length?Object.keys(T).sort().map(t=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" class="fcT" value="${esc(t)}"> ${esc(t)} <span class="m">(${T[t].length} estudante${T[t].length>1?'s':''})</span></label>`).join(''):'<div class="m">Nenhuma turma cadastrada.</div>')+
+   '<div style="margin-top:8px"><b>Estudantes</b></div>'+L.map(a=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" class="fcE" value="${esc(a.email)}"> ${esc(a.nome||a.email)} <span class="m">${esc(a.email)}${a.turma?' · '+esc(a.turma):''}</span></label>`).join('')}catch(e){box.textContent='Não consegui carregar a lista ('+e.message+'). Digite as turmas/e-mails abaixo.'}})();
  m.querySelector('#fcOk').onclick=async()=>{
   const b=m.querySelector('#fcOk'),msg=m.querySelector('#fcM');
-  const alvos=m.querySelector('#fcA').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean).map(s=>s.includes('@')?{email:s}:{turma:s});
-  if(!alvos.length){msg.textContent='Informe pelo menos uma turma ou e-mail.';return}
+  const sel=[...m.querySelectorAll('.fcT:checked')].map(x=>x.value).concat([...m.querySelectorAll('.fcE:checked')].map(x=>x.value));
+  const nomes=sel.concat(m.querySelector('#fcA').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean));const vistos=new Set();
+  const alvos=nomes.filter(s=>{const k=s.toLowerCase();if(vistos.has(k))return false;vistos.add(k);return true}).map(s=>s.includes('@')?{email:s}:{turma:s});
+  if(!alvos.length){msg.textContent='Marque ao menos uma turma ou estudante.';return}
   const tt=m.querySelector('#fcT').value.trim();if(!tt){msg.textContent='Dê um título à ficha.';return}
   b.disabled=true;try{
    const qs=[];for(let i=0;i<ids.length;i++){msg.textContent='Preparando questão '+(i+1)+' de '+ids.length+'…';const x=byId(ids[i]);const d=await getQ(x);qs.push({qid:ids[i],html:d.h,gabarito:gabOf(x)||''})}
