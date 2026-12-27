@@ -8,7 +8,8 @@ const ls=window.localStorage,set0=Storage.prototype.setItem,get0=Storage.prototy
 const H=(x)=>Object.assign({apikey:K,Authorization:'Bearer '+BQAUTH.token(),'Content-Type':'application/json'},x||{});
 const MAPS=['bq_used','bq_topics','bq_gab','bq_sol','bq_prov','bq_dif','bq_hide','bq_fix','bq_aud','bq_ox'];
 const LISTS=['bq_salvos'];           /* listas de objetos com "id" (viram mapas para mesclar) */
-const KEYS=MAPS.concat(LISTS);
+const SELK='bq_sel';                 /* seleção atual: lista de ids, vira mapa {id:1} */
+const KEYS=MAPS.concat(LISTS,[SELK]);
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+s.length.toString(36)};
 const hv=v=>hash(JSON.stringify(v===undefined?null:v));
 const jget=(k,d)=>{try{const r=get0.call(ls,k);return r?JSON.parse(r):d}catch(e){return d}};
@@ -16,9 +17,11 @@ const jset=(k,v)=>{try{set0.call(ls,k,JSON.stringify(v));return true}catch(e){re
 
 /* mapa local de uma chave */
 function toMap(key,raw){
+ if(key===SELK){const o={};if(Array.isArray(raw))for(const x of raw)o[x]=1;return o}
  if(LISTS.includes(key)){const o={};if(Array.isArray(raw))for(const x of raw)if(x&&x.id!=null)o[x.id]=x;return o}
  return raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{}}
 function fromMap(key,map){
+ if(key===SELK){const a=jget(SELK,[]).filter(x=>x in map);const s=new Set(a);for(const k in map)if(!s.has(k))a.push(k);return a}
  if(LISTS.includes(key))return Object.values(map).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,300);
  return map}
 const localMap=k=>toMap(k,jget(k,null));
@@ -80,7 +83,7 @@ async function enviarChave(key){
   for(const k in baseH)if(!(k in local))del.push(k);
   /* proteção: não propaga uma "limpeza em massa" */
   const totBase=Object.keys(baseH).length;
-  const delOk=del.length<=50||del.length<=totBase*0.5?del:[];
+  const delOk=key===SELK||del.length<=50||del.length<=totBase*0.5?del:[];
   const nSet=Object.keys(set).length;
   if(!nSet&&!delOk.length){delete DIRTY[key];return}
   const blocos=parts(set);
