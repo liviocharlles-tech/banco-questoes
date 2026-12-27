@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://wzfstallegpihgihiefg.supabase.co https://api.anthropic.com http://localhost:8765 http://127.0.0.1:8765; worker-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Banco de Questões — Entrar</title>
 <style>
 :root{color-scheme:light dark}
@@ -21,9 +21,9 @@ button:disabled{opacity:.6;cursor:wait}#msg{margin-top:12px;font-size:14px;color
 <button id="b" type="submit">Entrar</button><button type="button" class="lk" id="esq">Esqueci a senha</button><div id="msg" role="alert"></div><div id="ok" role="status"></div>
 </form>
 <form class="bx hid" id="f2" autocomplete="on">
-<h1>Criar nova senha</h1><p id="p2">Digite a nova senha (mínimo 6 caracteres).</p>
-<label for="ns">Nova senha</label><div class="pw"><input id="ns" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="eye" data-for="ns" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
-<label for="ns2">Repetir a nova senha</label><div class="pw"><input id="ns2" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="eye" data-for="ns2" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
+<h1>Criar nova senha</h1><p id="p2">Digite a nova senha (mínimo 8 caracteres).</p>
+<label for="ns">Nova senha</label><div class="pw"><input id="ns" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="ns" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
+<label for="ns2">Repetir a nova senha</label><div class="pw"><input id="ns2" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="ns2" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
 <button id="b2" type="submit">Salvar nova senha</button><div id="msg2" role="alert" style="margin-top:12px;font-size:14px;color:#c0392b"></div>
 </form>
 <script src="d/auth.js?v=nc1"></script>
@@ -52,7 +52,7 @@ $('#esq').onclick=async()=>{const em=$('#em').value.trim();$('#msg').textContent
   if($('#ns').value!==$('#ns2').value){$('#msg2').textContent='As senhas não são iguais.';return}
   const b=$('#b2');b.disabled=true;
   try{const r=await fetch(U+'/auth/v1/user',{method:'PUT',headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:$('#ns').value})});
-   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(/different|same/i.test(j.msg||'')?'Use uma senha diferente da anterior.':(/weak|short|least/i.test(j.msg||'')?'Senha fraca: use pelo menos 6 caracteres.':(j.msg||j.error_description||'Não foi possível salvar.')));
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(/different|same/i.test(j.msg||'')?'Use uma senha diferente da anterior.':(/weak|short|least/i.test(j.msg||'')?'Senha fraca: use pelo menos 8 caracteres.':(j.msg||j.error_description||'Não foi possível salvar.')));
    $('#f2').classList.add('hid');$('#f').classList.remove('hid');$('#ok').textContent='Senha alterada! Entre com a nova senha.';$('#se').focus()}
   catch(e){$('#msg2').textContent=e.message;b.disabled=false}})})();
 try{const e=localStorage.getItem('bq_email');if(e)$('#em').value=e}catch(x){}
