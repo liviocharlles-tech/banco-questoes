@@ -9,20 +9,54 @@ h1{font-size:20px;margin:0 0 4px}p{margin:0 0 18px;color:#6b7686;font-size:14px}
 label{display:block;font-size:13px;margin:12px 0 4px;color:#6b7686}
 input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd3de;border-radius:10px;font:inherit}
 button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:10px;background:#2f6fed;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#se,#ns,#ns2{padding-right:48px}.pw{position:relative}.pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);margin:0;width:42px;padding:6px;background:transparent;color:#6b7686;font-size:18px;font-weight:400}
+.lk{display:block;margin:14px auto 0;background:none!important;color:#2f6fed;width:auto;padding:4px;font-weight:500;font-size:14px}
+#ok{margin-top:12px;font-size:14px;color:#1c8a4d}.hid{display:none}
 button:disabled{opacity:.6;cursor:wait}#msg{margin-top:12px;font-size:14px;color:#c0392b;min-height:18px}
 </style><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b5fb0"></head><body>
 <form class="bx" id="f" autocomplete="on">
 <h1>Banco de Questões</h1><p>Matemática · acesso restrito</p>
 <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
-<label for="se">Senha</label><input id="se" type="password" autocomplete="current-password" required>
-<button id="b" type="submit">Entrar</button><div id="msg" role="alert"></div>
+<label for="se">Senha</label><div class="pw"><input id="se" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="se" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
+<button id="b" type="submit">Entrar</button><button type="button" class="lk" id="esq">Esqueci a senha</button><div id="msg" role="alert"></div><div id="ok" role="status"></div>
+</form>
+<form class="bx hid" id="f2" autocomplete="on">
+<h1>Criar nova senha</h1><p id="p2">Digite a nova senha (mínimo 6 caracteres).</p>
+<label for="ns">Nova senha</label><div class="pw"><input id="ns" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="eye" data-for="ns" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
+<label for="ns2">Repetir a nova senha</label><div class="pw"><input id="ns2" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="eye" data-for="ns2" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
+<button id="b2" type="submit">Salvar nova senha</button><div id="msg2" role="alert" style="margin-top:12px;font-size:14px;color:#c0392b"></div>
 </form>
 <script src="d/auth.js?v=nc1"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
+const U='https://wzfstallegpihgihiefg.supabase.co',K='sb_publishable_TcrH8oRXCNM3x_AMbK9MPA_p9Mt4nRn';
+document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.for),v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'🙈':'👁';b.title=b.ariaLabel=v?'Esconder senha':'Mostrar senha'});
+/* Esqueci a senha: envia o e-mail de redefinição */
+$('#esq').onclick=async()=>{const em=$('#em').value.trim();$('#msg').textContent='';$('#ok').textContent='';
+ if(!em){$('#msg').textContent='Digite seu e-mail acima e toque em "Esqueci a senha" de novo.';$('#em').focus();return}
+ const b=$('#esq');b.disabled=true;
+ try{const r=await fetch(U+'/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:em})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(/rate|seconds/i.test(j.msg||j.error_description||'')?'Aguarde um minuto antes de pedir outro e-mail.':(j.msg||j.error_description||'Não foi possível enviar o e-mail.'))}
+  $('#ok').textContent='Se o e-mail estiver cadastrado, enviamos um link para criar nova senha. Confira também o spam.'}
+ catch(e){$('#msg').textContent=e.message}
+ setTimeout(()=>{b.disabled=false},30000)};
+/* Volta do link do e-mail: tela de nova senha */
+(function(){const h=new URLSearchParams(location.hash.replace(/^#/,''));const q=new URLSearchParams(location.search);
+ const err=h.get('error_description')||q.get('error_description');
+ if(err&&/expired|invalid/i.test(err)){$('#msg').textContent='O link expirou ou já foi usado. Peça um novo em "Esqueci a senha".';history.replaceState(null,'',location.pathname);return}
+ if(h.get('type')!=='recovery'||!h.get('access_token'))return;
+ const tok=h.get('access_token');history.replaceState(null,'',location.pathname);
+ $('#f').classList.add('hid');$('#f2').classList.remove('hid');
+ $('#f2').addEventListener('submit',async ev=>{ev.preventDefault();$('#msg2').textContent='';
+  if($('#ns').value!==$('#ns2').value){$('#msg2').textContent='As senhas não são iguais.';return}
+  const b=$('#b2');b.disabled=true;
+  try{const r=await fetch(U+'/auth/v1/user',{method:'PUT',headers:{apikey:K,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({password:$('#ns').value})});
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(/different|same/i.test(j.msg||'')?'Use uma senha diferente da anterior.':(/weak|short|least/i.test(j.msg||'')?'Senha fraca: use pelo menos 6 caracteres.':(j.msg||j.error_description||'Não foi possível salvar.')));
+   $('#f2').classList.add('hid');$('#f').classList.remove('hid');$('#ok').textContent='Senha alterada! Entre com a nova senha.';$('#se').focus()}
+  catch(e){$('#msg2').textContent=e.message;b.disabled=false}})})();
 try{const e=localStorage.getItem('bq_email');if(e)$('#em').value=e}catch(x){}
-if(BQAUTH.logged()&&BQAUTH.session()){location.replace('app.html')}
+if(BQAUTH.logged()&&BQAUTH.session()&&!/type=recovery/.test(location.hash)){location.replace('app.html')}
 $('#f').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('#b');b.disabled=true;$('#msg').textContent='';
  try{await BQAUTH.login($('#em').value.trim(),$('#se').value);try{localStorage.setItem('bq_email',$('#em').value.trim())}catch(x){}location.replace('app.html')}
  catch(e){$('#msg').textContent=/Invalid login/i.test(e.message)?'E-mail ou senha incorretos.':e.message;b.disabled=false}});
