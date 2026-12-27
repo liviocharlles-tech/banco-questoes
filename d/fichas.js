@@ -13,6 +13,7 @@ const css=document.createElement('style');css.textContent=`
 .fcb .bt{padding:9px 14px;border:0;border-radius:8px;background:#2f6fed;color:#fff;font:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0}.fcb .bt.s{background:#6b7686}.fcb .bt.r{background:#d64545}.fcb .bt.g{background:#1c8a4d}
 .fcb table{width:100%;border-collapse:collapse;font-size:14px}.fcb td,.fcb th{padding:7px;border-bottom:1px solid rgba(128,128,128,.3);text-align:left;vertical-align:top}.fcb .m{font-size:13px;opacity:.8}.fcb .ok{color:#1c8a4d;font-weight:700}.fcb .er{color:#d64545;font-weight:700}`;
 document.head.appendChild(css);
+const semGab=h=>String(h||'').replace(/<p[^>]*>\s*(<[^>]+>\s*)*(resposta|gabarito)\s*(correta)?\s*:?\s*[\[\(]?\s*[A-E]\s*[\]\)]?\s*\.?\s*(<\/[^>]+>\s*)*<\/p>/gi,'').replace(/(^|>)\s*(resposta|gabarito)\s*(correta)?\s*:?\s*[\[\(]\s*[A-E]\s*[\]\)]\s*\.?\s*(?=<|$)/gi,'$1');
 function modal(html){const m=document.createElement('div');m.className='fcm';m.innerHTML='<div class="fcb">'+html+'</div>';m.addEventListener('mousedown',e=>{if(e.target===m)m.remove()});document.body.appendChild(m);return m}
 
 async function criar(){
@@ -43,7 +44,7 @@ async function criar(){
   if(!alvos.length){msg.textContent='Marque ao menos uma turma ou estudante.';return}
   const tt=m.querySelector('#fcT').value.trim();if(!tt){msg.textContent='Dê um título à ficha.';return}
   b.disabled=true;try{
-   const qs=[];for(let i=0;i<ids.length;i++){msg.textContent='Preparando questão '+(i+1)+' de '+ids.length+'…';const x=byId(ids[i]);const d=await getQ(x);qs.push({qid:ids[i],html:d.h,gabarito:gabOf(x)||''})}
+   const qs=[];for(let i=0;i<ids.length;i++){msg.textContent='Preparando questão '+(i+1)+' de '+ids.length+'…';const x=byId(ids[i]);const d=await getQ(x);qs.push({qid:ids[i],html:semGab(d.h),gabarito:gabOf(x)||''})}
    msg.textContent='Publicando…';
    const p=m.querySelector('#fcP').value;
    await BQAUTH.rpc('bq_ficha_criar',{p_titulo:tt,p_instr:m.querySelector('#fcI').value,p_libera:m.querySelector('#fcG').checked,p_prazo:p?new Date(p).toISOString():null,p_alvos:alvos,p_questoes:qs});

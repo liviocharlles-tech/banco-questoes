@@ -4,7 +4,8 @@ if(!BQAUTH.logged()){location.replace('index.html');return}
 $('#s').onclick=()=>BQAUTH.logout();
 const msg=t=>{$('#msg').textContent=t||''};
 /* HTML vindo do banco: remove tudo que não seja texto, figura e fórmula */
-function limpar(h){const d=new DOMParser().parseFromString(String(h||''),'text/html');
+const semGab=h=>String(h||'').replace(/<p[^>]*>\s*(<[^>]+>\s*)*(resposta|gabarito)\s*(correta)?\s*:?\s*[\[\(]?\s*[A-E]\s*[\]\)]?\s*\.?\s*(<\/[^>]+>\s*)*<\/p>/gi,'').replace(/(^|>)\s*(resposta|gabarito)\s*(correta)?\s*:?\s*[\[\(]\s*[A-E]\s*[\]\)]\s*\.?\s*(?=<|$)/gi,'$1');
+function limpar(h){h=semGab(h);const d=new DOMParser().parseFromString(String(h||''),'text/html');
  d.querySelectorAll('script,iframe,object,embed,link,meta,style,form,base,svg,audio,video,input,button,textarea,select').forEach(n=>n.remove());
  d.querySelectorAll('*').forEach(n=>{for(const a of [...n.attributes]){const k=a.name.toLowerCase(),v=a.value.trim().toLowerCase();
   if(k.startsWith('on')||k==='href'||k==='srcset'||k==='formaction'||k==='xlink:href'||(k==='src'&&!/^data:image\/(png|jpe?g|gif|webp|svg\+xml);/.test(v))||(k==='style'&&/url\(|expression|javascript/.test(v)))n.removeAttribute(a.name)}});
