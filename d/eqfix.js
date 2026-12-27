@@ -106,25 +106,31 @@ async function fixDocxEq(b64){
  z.file('word/document.xml',doc);
  return{b64:await z.generateAsync({type:'base64',compression:'DEFLATE'}),ok,fail}}
 /* ---------- alternativas no padrão A) B) C) D) E) ---------- */
-const P_RE=/<w:p(?: [^>]*)?>[\s\S]*?<\/w:p>/g,T_RE=/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g;
-const LAB=/^[\s\u00a0]*\(?[\s\u00a0]*([A-Ea-e])[\s\u00a0]*\)/;
 function fixAlt(doc){
- const ps=[];let m;P_RE.lastIndex=0;
- while((m=P_RE.exec(doc))){const p=m[0];let t='';p.replace(T_RE,(a,x)=>{t+=x;return a});const l=LAB.exec(t);if(l&&t.replace(/\s/g,'').length>2)ps.push({s:m.index,e:m.index+p.length,p,L:l[1]})}
- let groups=[],cur=null;
- for(const q of ps){const c=q.L.toLowerCase().charCodeAt(0)-97;
-  if(c===0){cur=[q];groups.push(cur)}else if(cur&&c===cur.length){cur.push(q)}else cur=null}
- const g=groups.filter(x=>x.length>=4).pop();if(!g)return doc;
- let out='',pos=0,ch=0;
- for(const q of g){let st=0,done=false;
-  const np=q.p.replace(T_RE,(a,t)=>{if(done)return a;let i=0,x=t;
-   while(i<x.length&&!done){const c=x[i];if(/[\s\u00a0]/.test(c)){i++;continue}
-    if(st===0&&c==='('){x=x.slice(0,i)+x.slice(i+1);st=1;continue}
-    if(/[A-Ea-e]/.test(c)){x=x.slice(0,i)+c.toUpperCase()+x.slice(i+1)}
-    done=true}
-   return a.replace('>'+t+'<','>'+x+'<')});
-  if(np!==q.p){ch=1;out+=doc.slice(pos,q.s)+np;pos=q.e}}
- return ch?out+doc.slice(pos):doc}
+ /* percorre o texto do documento inteiro (w:t) e acha o último conjunto a) b) c) d) [e)] em sequência */
+ const items=[];let stream='';const re=/<\/w:p>|<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g;let m;
+ while((m=re.exec(doc))){if(m[1]===undefined){stream+='\n';continue}
+  const at=m.index+m[0].indexOf('>')+1;items.push({s:stream.length,d:at,n:m[1].length});stream+=m[1]}
+ let best=null;
+ for(const strict of[true,false]){
+  const cand=[],LR=strict?/(?<![A-Za-z])(\()?([a-eA-E])\)/g:/(\()?([a-eA-E])\)/g;let c;
+  while((c=LR.exec(stream))){const open=c[1]?c.index:-1;cand.push({o:open,l:c.index+(c[1]?1:0),c:c[2].toLowerCase().charCodeAt(0)-97})}
+  for(let i=cand.length-1;i>=0&&!best;i--){if(cand[i].c!==0)continue;const seq=[cand[i]];let need=1;
+   for(let j=i+1;j<cand.length&&need<5;j++)if(cand[j].c===need){seq.push(cand[j]);need++}
+   if(seq.length>=4)best=seq}
+  if(best)break
+  if(strict)continue
+  /* conjunto incompleto ou fora de ordem (ex.: 3 alternativas, ou em colunas): usa o que vem depois do último "a)" */
+  for(let i=cand.length-1;i>=0;i--){if(cand[i].c!==0)continue;const t=cand.slice(i);const seen=new Set(t.map(x=>x.c));if(seen.size>=3){best=t;break}}}
+ if(!best)return doc;
+ const loc=x=>{let lo=0,hi=items.length-1;while(lo<hi){const mid=(lo+hi+1)>>1;if(items[mid].s<=x)lo=mid;else hi=mid-1}const it=items[lo];return x<it.s+it.n?it.d+(x-it.s):-1};
+ const ed=[];
+ for(const q of best){const pl=loc(q.l);if(pl<0)continue;const ch=doc[pl];
+  if(ch!==ch.toUpperCase())ed.push({p:pl,r:ch.toUpperCase()});
+  if(q.o>=0){const po=loc(q.o);if(po>=0&&doc[po]==='(')ed.push({p:po,r:''})}}
+ if(!ed.length)return doc;
+ ed.sort((x,y)=>y.p-x.p);let out=doc;for(const e of ed)out=out.slice(0,e.p)+e.r+out.slice(e.p+1);
+ return out}
 async function fixDocxAlt(b64){
  const z=await JSZip.loadAsync(b64,{base64:true});const f=z.file('word/document.xml');if(!f)return null;
  const doc=await f.async('string');let n;try{n=fixAlt(doc)}catch(e){return null}
