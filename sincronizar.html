@@ -1,0 +1,52 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sincronizar o Banco de Questões</title>
+<style>body{font:16px system-ui,Segoe UI,Arial,sans-serif;max-width:700px;margin:36px auto;padding:0 18px;line-height:1.5}
+button{padding:10px 16px;border:0;border-radius:10px;background:#2f6fed;color:#fff;font:inherit;font-weight:600;cursor:pointer;margin:4px 6px 4px 0}button.s{background:#6b7686}button:disabled{opacity:.5;cursor:not-allowed}
+#log{font:13px ui-monospace,Consolas,monospace;white-space:pre-wrap;background:#8881;padding:10px;border-radius:8px;margin-top:12px;min-height:60px;max-height:50vh;overflow:auto}
+.ok{color:#15803d}.nv{color:#b45309}small{color:#6b7686}</style></head><body>
+<h1>Sincronizar com a web</h1>
+<p id="quem">Verificando login…</p>
+<p>1. Clique em <b>Escolher pasta</b> e abra a pasta <code>ENVIAR-WEB</code> da Área de Trabalho (só na primeira vez; depois o navegador lembra).<br>
+2. Clique em <b>Enviar o que mudou</b>. Só vão os arquivos novos ou alterados desde o último envio.</p>
+<button id="pick">Escolher pasta</button><button id="re" class="s" style="display:none">Reconectar pasta</button><button id="go" disabled>Enviar o que mudou</button>
+<label style="font-size:14px"><input type="checkbox" id="todos"> reenviar todos</label>
+<div id="log"></div>
+<small>Use no Chrome ou Edge. Os arquivos são enviados com a sua conta, para o armazenamento privado do banco.</small>
+<script src="d/auth.js"></script>
+<script>
+const $=s=>document.querySelector(s),log=(t,c)=>{const d=document.createElement('div');if(c)d.className=c;d.textContent=t;$('#log').appendChild(d);$('#log').scrollTop=1e9};
+const SK='bq_sync_sha',OK=/^(index|aulas|planejamento|c\d+)\.js$/;
+const mem=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){return{}}};
+const savemem=m=>{try{localStorage.setItem(SK,JSON.stringify(m))}catch(e){}};
+let dir=null,fila=[];
+try{
+ if(typeof BQAUTH==='undefined')throw new Error('auth.js não carregou');
+ if(!BQAUTH.logged()||!BQAUTH.session())$('#quem').innerHTML='Você não está logado. <a href="index.html">Entrar</a> e depois volte aqui.';
+ else $('#quem').textContent='Conta: '+BQAUTH.email();
+}catch(e){log('ERRO: '+e.message)}
+// guardar a pasta escolhida (IndexedDB)
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('bqsync',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const kv=async(m,k,v)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('k',m==='get'?'readonly':'readwrite').objectStore('k');const q=m==='get'?t.get(k):t.put(v,k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+async function sha(buf){const h=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function ler(){
+ $('#log').textContent='';fila=[];const m=mem();let ig=0;
+ const arqs=[];for await(const [n,h] of dir.entries()){if(h.kind==='file'&&OK.test(n))arqs.push(h)}
+ if(!arqs.length){log('Nenhum arquivo index.js / cNN.js nesta pasta.','nv');$('#go').disabled=true;return}
+ for(const h of arqs.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))){
+  const f=await h.getFile(),s=await sha(await f.arrayBuffer());
+  if(!$('#todos').checked&&m[f.name]===s){ig++;continue}
+  fila.push({f,s});log('para enviar: '+f.name+' ('+Math.round(f.size/1024)+' KB)','nv')}
+ log(fila.length+' arquivo(s) para enviar; '+ig+' já estavam atualizados.',fila.length?'nv':'ok');
+ $('#go').disabled=!fila.length}
+$('#todos').onchange=()=>{if(dir)ler()};
+async function usar(h){dir=h;await kv('put','dir',h);$('#re').style.display='none';await ler()}
+$('#pick').onclick=async()=>{try{if(!window.showDirectoryPicker){log('Este navegador não permite escolher pasta. Use o Chrome ou o Edge, ou a página enviar-arquivos.html.','nv');return}
+ await usar(await showDirectoryPicker({id:'bqsync',mode:'read'}))}catch(e){if(e.name!=='AbortError')log('ERRO: '+e.message)}};
+$('#re').onclick=async()=>{try{const h=await kv('get','dir');if(await h.requestPermission({mode:'read'})==='granted')await usar(h)}catch(e){log('ERRO: '+e.message)}};
+(async()=>{try{const h=await kv('get','dir');if(h){const p=await h.queryPermission({mode:'read'});if(p==='granted')await usar(h);else{dir=null;$('#re').style.display='';log('Pasta lembrada: '+h.name+'. Clique em Reconectar pasta.')}}}catch(e){}})();
+$('#go').onclick=async()=>{$('#go').disabled=true;let falhas=0;const m=mem();
+ for(const {f,s} of fila){try{await BQAUTH.putFile(f.name,f,'application/javascript');m[f.name]=s;savemem(m);log('OK   '+f.name,'ok')}catch(e){falhas++;log('ERRO '+f.name+': '+(e&&e.message||e))}}
+ log(falhas?('Terminou com '+falhas+' erro(s). Clique de novo para tentar os que falharam.'):'Tudo enviado. Abra o banco e atualize com Ctrl+F5.',falhas?'':'ok');
+ await ler()};
+window.onerror=m=>{log('ERRO na página: '+m)};
+</script></body></html>
