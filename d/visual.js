@@ -66,3 +66,62 @@ let t=null;const geral=()=>{clearTimeout(t);t=setTimeout(()=>{rows();altMark();p
 const ss=$('#sSel');if(ss)new MutationObserver(geral).observe(ss,{childList:true,characterData:true,subtree:true});
 window.addEventListener('resize',geral);geral();setTimeout(geral,600);setTimeout(geral,2000);
 })();
+
+/* ===== Tema claro/escuro com botão ===== */
+(function(){
+ const LS=window.localStorage,R=document.documentElement;let th='';try{th=LS.getItem('bq_theme')||''}catch(e){}
+ const mm=window.matchMedia?matchMedia('(prefers-color-scheme:dark)'):{matches:false};
+ function reescreve(){
+  const css=[];
+  for(const sh of [...document.styleSheets]){let rs;try{rs=sh.cssRules}catch(e){continue}
+   for(const r of [...rs]){
+    if(r.type===4&&/prefers-color-scheme:\s*dark/.test(r.conditionText||r.media.mediaText)){
+     const inner=[...r.cssRules].filter(x=>x.selectorText);
+     const mk=(pref)=>inner.map(x=>x.selectorText.split(',').map(z=>{z=z.trim();return z===':root'?pref:pref+' '+z}).join(',')+'{'+x.style.cssText+'}').join('');
+     css.push('@media(prefers-color-scheme:dark){'+mk('html:not([data-theme=light])')+'}');
+     css.push(mk('html[data-theme=dark]'));
+     r.media.mediaText='not all'}}}
+  const e=document.createElement('style');e.id='themecss';e.textContent=css.join('\n');document.head.appendChild(e)}
+ try{reescreve()}catch(e){}
+ const efetivo=()=>R.dataset.theme||(mm.matches?'dark':'light');
+ function aplica(){if(th)R.dataset.theme=th;else delete R.dataset.theme;
+  const b=document.getElementById('bqTema');if(b){const d=efetivo()==='dark';b.textContent=d?'☀️':'🌙';b.title=d?'Mudar para o modo claro':'Mudar para o modo escuro'}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=efetivo()==='dark'?'#171e2d':'#2b5fb0'}
+ const b=document.createElement('button');b.id='bqTema';b.type='button';b.style.cssText='padding:4px 10px;font-size:16px;line-height:1.2';
+ b.onclick=()=>{th=efetivo()==='dark'?'light':'dark';try{LS.setItem('bq_theme',th)}catch(e){}aplica()};
+ const h=document.querySelector('header.top'),sair=document.getElementById('bqSair2');
+ if(h){sair?h.insertBefore(b,sair):h.appendChild(b)}
+ aplica();if(mm.addEventListener)mm.addEventListener('change',aplica);
+ new MutationObserver(()=>{if(!document.getElementById('bqTema')&&h){const s2=document.getElementById('bqSair2');s2?h.insertBefore(b,s2):h.appendChild(b);aplica()}}).observe(h||document.body,{childList:true});
+})();
+
+/* ===== Filtros em gaveta (telas estreitas) ===== */
+(function(){
+ const $=s=>document.querySelector(s);
+ const st=document.createElement('style');st.textContent=`
+ #bqFb{display:none;width:100%;margin-bottom:6px;font-weight:600}
+ #bqFx{display:none}
+ @media(max-width:1180px){
+  #bqFb{display:block}
+  aside.drawer{display:block!important;position:fixed;inset:0;z-index:40;overflow:auto;padding:14px 16px 90px;background:var(--card);width:auto;max-width:none}
+  aside.drawer #bqFx{display:flex;position:sticky;top:-14px;margin:-14px -16px 12px;padding:12px 16px;gap:10px;align-items:center;background:var(--card);border-bottom:1px solid var(--line);z-index:2}
+  aside.drawer #bqFx b{flex:1;font-size:16px}
+  aside.drawer select,aside.drawer input{width:100%;margin-bottom:8px;font-size:16px}
+ }`;document.head.appendChild(st);
+ const as=$('aside'),mt=$('.mtop');if(!as||!mt)return;
+ const x=document.createElement('div');x.id='bqFx';x.innerHTML='<b>Filtros</b><button type="button" id="bqFl">Limpar</button><button type="button" class="p" id="bqFo">Ver questões</button>';as.insertBefore(x,as.firstChild);
+ const fb=document.createElement('button');fb.id='bqFb';fb.type='button';mt.insertBefore(fb,mt.firstChild);
+ const abre=()=>{as.classList.add('drawer');as.scrollTop=0},fecha=()=>{as.classList.remove('drawer');conta()};
+ function conta(){let n=0;const v=id=>{const e=document.getElementById(id);return e?e.value:''};
+  if(v('q').trim())n++;if(v('st')&&v('st')!=='all')n++;if(v('fo'))n++;if(v('so')&&v('so')!=='rec')n++;
+  const tp=document.querySelector('#tops .tp.on'),t0=document.querySelector('#tops .tp');if(tp&&tp!==t0)n++;
+  fb.textContent='⚙ Filtros'+(n?' ('+n+' ativos)':'')}
+ fb.onclick=abre;$('#bqFo').onclick=fecha;
+ $('#bqFl').onclick=()=>{const set=(id,val)=>{const e=document.getElementById(id);if(e&&e.value!==val){e.value=val;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}};set('q','');set('q2','');set('st','all');set('fo','');set('so','rec');
+  const tp=document.querySelector('#tops .tp');if(tp&&document.querySelector('#tops .tp.on')!==tp)tp.click();conta()};
+ as.addEventListener('change',()=>setTimeout(conta,50));as.addEventListener('input',()=>setTimeout(conta,50));
+ as.addEventListener('click',e=>{if(e.target.closest('#tops')){setTimeout(()=>{fecha()},180)}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&as.classList.contains('drawer'))fecha()});
+ const lst=document.getElementById('list');if(lst)new MutationObserver(conta).observe(lst,{childList:true});
+ conta();
+})();
