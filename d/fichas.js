@@ -1,0 +1,75 @@
+/* Fichas para estudantes: o professor monta a ficha com as questões selecionadas, atribui a turmas/e-mails e acompanha as respostas. */
+(function(){
+if(!window.BQAUTH||!BQAUTH.logged())return;
+const REST='https://wzfstallegpihgihiefg.supabase.co/rest/v1/',K='sb_publishable_TcrH8oRXCNM3x_AMbK9MPA_p9Mt4nRn';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=()=>({apikey:K,Authorization:'Bearer '+BQAUTH.token(),'Content-Type':'application/json'});
+async function rest(m,path,body){const r=await fetch(REST+path,{method:m,headers:Object.assign(H(),{Prefer:'return=minimal'}),body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120))}
+const css=document.createElement('style');css.textContent=`
+.fcm{position:fixed;inset:0;background:rgba(10,18,34,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px}
+.fcb{background:#fff;color:#17233c;border-radius:14px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .fcb{background:#18223a;color:#e6ebf5}}html[data-theme=dark] .fcb{background:#18223a;color:#e6ebf5}
+.fcb h2{margin:0 0 10px;font-size:18px}.fcb label{display:block;font-size:13px;margin:10px 0 3px;opacity:.85}.fcb input[type=text],.fcb input[type=datetime-local],.fcb textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #c5cddd;border-radius:8px;font:inherit;background:transparent;color:inherit}
+.fcb .bt{padding:9px 14px;border:0;border-radius:8px;background:#2f6fed;color:#fff;font:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0}.fcb .bt.s{background:#6b7686}.fcb .bt.r{background:#d64545}.fcb .bt.g{background:#1c8a4d}
+.fcb table{width:100%;border-collapse:collapse;font-size:14px}.fcb td,.fcb th{padding:7px;border-bottom:1px solid rgba(128,128,128,.3);text-align:left;vertical-align:top}.fcb .m{font-size:13px;opacity:.8}.fcb .ok{color:#1c8a4d;font-weight:700}.fcb .er{color:#d64545;font-weight:700}`;
+document.head.appendChild(css);
+function modal(html){const m=document.createElement('div');m.className='fcm';m.innerHTML='<div class="fcb">'+html+'</div>';m.addEventListener('mousedown',e=>{if(e.target===m)m.remove()});document.body.appendChild(m);return m}
+
+async function criar(){
+ const ids=[...SEL];if(!ids.length){alert('Selecione primeiro as questões que irão para a ficha.');return}
+ const sem=ids.filter(id=>{const x=byId(id);return !x||!gabOf(x)}).length;
+ const hoje=new Date().toLocaleDateString('pt-BR');
+ const m=modal(`<h2>📤 Criar ficha para estudantes</h2><div class="m">${ids.length} questão(ões) selecionada(s)${sem?` · <b>${sem} sem gabarito</b> (não contarão na nota)`:''}</div>
+ <label>Título</label><input type="text" id="fcT" value="Ficha de Matemática — ${hoje}">
+ <label>Instruções (opcional)</label><textarea id="fcI" rows="2" placeholder="Ex.: Resolva no caderno, marque a alternativa e envie a foto do cálculo."></textarea>
+ <label>Quem recebe? Turmas e/ou e-mails de estudantes, separados por vírgula</label><input type="text" id="fcA" placeholder="ex.: 3º A, 3º B, aluno@email.com">
+ <label>Prazo (opcional)</label><input type="datetime-local" id="fcP">
+ <label><input type="checkbox" id="fcG" checked> Mostrar gabarito e nota ao estudante depois que ele enviar</label>
+ <div id="fcM" class="m" style="min-height:20px;margin-top:8px"></div>
+ <button class="bt" id="fcOk">Publicar ficha</button><button class="bt s" id="fcX">Cancelar</button>`);
+ m.querySelector('#fcX').onclick=()=>m.remove();
+ m.querySelector('#fcOk').onclick=async()=>{
+  const b=m.querySelector('#fcOk'),msg=m.querySelector('#fcM');
+  const alvos=m.querySelector('#fcA').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean).map(s=>s.includes('@')?{email:s}:{turma:s});
+  if(!alvos.length){msg.textContent='Informe pelo menos uma turma ou e-mail.';return}
+  const tt=m.querySelector('#fcT').value.trim();if(!tt){msg.textContent='Dê um título à ficha.';return}
+  b.disabled=true;try{
+   const qs=[];for(let i=0;i<ids.length;i++){msg.textContent='Preparando questão '+(i+1)+' de '+ids.length+'…';const x=byId(ids[i]);const d=await getQ(x);qs.push({qid:ids[i],html:d.h,gabarito:gabOf(x)||''})}
+   msg.textContent='Publicando…';
+   const p=m.querySelector('#fcP').value;
+   await BQAUTH.rpc('bq_ficha_criar',{p_titulo:tt,p_instr:m.querySelector('#fcI').value,p_libera:m.querySelector('#fcG').checked,p_prazo:p?new Date(p).toISOString():null,p_alvos:alvos,p_questoes:qs});
+   m.remove();alert('Ficha publicada! Os estudantes das turmas/e-mails informados já a veem na Área do estudante.');minhas();
+  }catch(e){msg.textContent='Erro: '+e.message;b.disabled=false}};
+}
+
+async function minhas(){
+ const m=modal('<h2>📋 Minhas fichas</h2><div class="m">Carregando…</div>');
+ try{const L=await BQAUTH.rpc('bq_fichas_minhas',{})||[];
+  const box=m.querySelector('.fcb');
+  box.innerHTML='<h2>📋 Minhas fichas</h2>'+(L.length?'<table><tbody>'+L.map((f,i)=>`<tr><td><b>${esc(f.titulo)}</b><div class="m">${f.total} questões · para: ${esc(f.alvos||'—')}${f.dono?' · por '+esc(f.dono):''}<br>${f.enviados}/${f.destinatarios} enviaram · ${f.aberta?'🟢 aberta':'🔒 fechada'}${f.prazo?' · prazo '+new Date(f.prazo).toLocaleString('pt-BR'):''}</div></td><td style="white-space:nowrap"><button class="bt" data-r="${i}">Resultados</button><button class="bt s" data-t="${i}">${f.aberta?'Fechar':'Abrir'}</button><button class="bt r" data-x="${i}">Excluir</button></td></tr>`).join('')+'</tbody></table>':'<p>Nenhuma ficha ainda. Selecione questões e use “Criar ficha para estudantes”.</p>')+'<button class="bt s" id="fcC">Fechar</button>';
+  box.querySelector('#fcC').onclick=()=>m.remove();
+  box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{m.remove();resultados(L[b.dataset.r])});
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{const f=L[b.dataset.t];try{await rest('PATCH','bq_ficha?id=eq.'+f.id,{aberta:!f.aberta});m.remove();minhas()}catch(e){alert(e.message)}});
+  box.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const f=L[b.dataset.x];if(!confirm('Excluir a ficha "'+f.titulo+'" e todas as respostas dos estudantes? Não dá para desfazer.'))return;try{await rest('DELETE','bq_ficha?id=eq.'+f.id);m.remove();minhas()}catch(e){alert(e.message)}});
+ }catch(e){m.querySelector('.m').textContent='Erro: '+e.message}}
+
+async function resultados(f){
+ const m=modal(`<h2>Resultados — ${esc(f.titulo)}</h2><div class="m">Carregando…</div>`);
+ try{const L=await BQAUTH.rpc('bq_ficha_resultados',{p_id:f.id})||[];const box=m.querySelector('.fcb');
+  box.innerHTML=`<h2>Resultados — ${esc(f.titulo)}</h2><table><thead><tr><th>Estudante</th><th>Turma</th><th>Andamento</th><th>Nota</th><th></th></tr></thead><tbody>`+(L.map((a,i)=>`<tr><td>${esc(a.nome||a.email)}<div class="m">${esc(a.email)}</div></td><td>${esc(a.turma||'')}</td><td>${a.enviado?'✅ enviou':(a.respondidas?'✏️ '+a.respondidas+'/'+a.total:'— não começou')}</td><td>${a.enviado?a.acertos+'/'+a.total:''}</td><td><button class="bt s" data-d="${i}">Ver respostas</button></td></tr>`).join('')||'<tr><td colspan="5">Nenhum estudante cadastrado nessas turmas/e-mails. Libere-os em ⋯ → Usuários.</td></tr>')+'</tbody></table><button class="bt s" id="fcV">Voltar</button>';
+  box.querySelector('#fcV').onclick=()=>{m.remove();minhas()};
+  box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>detalhe(f,L[b.dataset.d],m))}catch(e){m.querySelector('.m').textContent='Erro: '+e.message}}
+
+async function detalhe(f,a,mPai){
+ const m=modal('<h2>'+esc(a.nome||a.email)+'</h2><div class="m">Carregando…</div>');
+ try{const L=await BQAUTH.rpc('bq_ficha_respostas_aluno',{p_id:f.id,p_email:a.email})||[];const box=m.querySelector('.fcb');
+  box.innerHTML=`<h2>${esc(a.nome||a.email)} — ${esc(f.titulo)}</h2><table><thead><tr><th>#</th><th>Questão</th><th>Resposta</th><th>Gabarito</th></tr></thead><tbody>`+L.map(r=>{const c=r.resposta&&r.gabarito?(r.resposta===r.gabarito):null;return `<tr><td>${r.ordem}</td><td>${esc((r.qid||'').toUpperCase())}</td><td class="${c===true?'ok':c===false?'er':''}">${esc(r.resposta||'—')}</td><td>${esc(r.gabarito||'—')}</td></tr>`}).join('')+'</tbody></table><button class="bt s" id="fcV">Fechar</button>';
+  box.querySelector('#fcV').onclick=()=>m.remove()}catch(e){m.querySelector('.m').textContent='Erro: '+e.message}}
+
+function menu(){const p=document.querySelector('.menu .pop');if(!p||document.getElementById('bqFicha'))return;
+ const a=document.createElement('button');a.id='bqFicha';a.textContent='📤 Criar ficha para estudantes';a.onclick=criar;
+ const b=document.createElement('button');b.id='bqFichas';b.textContent='📋 Minhas fichas (estudantes)';b.onclick=minhas;
+ p.insertBefore(b,p.firstChild);p.insertBefore(a,p.firstChild)}
+document.addEventListener('DOMContentLoaded',menu);setTimeout(menu,800);setTimeout(menu,2500);
+window.bqFichaCriar=criar;window.bqFichasMinhas=minhas;
+})();
