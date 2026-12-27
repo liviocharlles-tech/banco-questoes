@@ -18,8 +18,8 @@ function session(){let s=get();if(!s)return null;if(s.exp-Date.now()<90000)s=ref
 function token(){const s=session();return s?s.access:null}
 function headers(){const t=token();return{apikey:KEY,Authorization:'Bearer '+(t||KEY)}}
 function objUrl(nome){return URL+'/storage/v1/object/banco-questoes/'+nome}
-function getTextSync(nome){const x=new XMLHttpRequest();x.open('GET',objUrl(nome),false);const h=headers();for(const k in h)x.setRequestHeader(k,h[k]);x.send();return{status:x.status,text:x.responseText}}
-async function getText(nome){const r=await fetch(objUrl(nome),{headers:headers()});if(!r.ok)throw new Error('HTTP '+r.status+' em '+nome);return r.text()}
+function getTextSync(nome){const x=new XMLHttpRequest();x.open('GET',objUrl(nome),false);x.setRequestHeader('Cache-Control','no-cache');const h=headers();for(const k in h)x.setRequestHeader(k,h[k]);x.send();return{status:x.status,text:x.responseText}}
+async function getText(nome){const r=await fetch(objUrl(nome),{headers:headers(),cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status+' em '+nome);return r.text()}
 async function putFile(nome,blob,tipo){const r=await fetch(objUrl(nome),{method:'POST',headers:Object.assign({'x-upsert':'true','Content-Type':tipo||'application/javascript'},headers()),body:blob});if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));return true}
 function logout(){put(null);location.replace('index.html')}
 window.BQAUTH={login,session,token,logged:()=>!!get(),email:()=>(get()||{}).email||'',getTextSync,getText,putFile,logout};
