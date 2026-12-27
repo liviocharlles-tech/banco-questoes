@@ -21,6 +21,13 @@ function objUrl(nome){return URL+'/storage/v1/object/banco-questoes/'+nome}
 function getTextSync(nome){const x=new XMLHttpRequest();x.open('GET',objUrl(nome),false);x.setRequestHeader('Cache-Control','no-cache');const h=headers();for(const k in h)x.setRequestHeader(k,h[k]);x.send();return{status:x.status,text:x.responseText}}
 async function getText(nome){const r=await fetch(objUrl(nome),{headers:headers(),cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status+' em '+nome);return r.text()}
 async function putFile(nome,blob,tipo){const r=await fetch(objUrl(nome),{method:'POST',headers:Object.assign({'x-upsert':'true','Content-Type':tipo||'application/javascript'},headers()),body:blob});if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,120));return true}
+async function rpc(fn,args){const t=token();const r=await fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+(t||KEY),'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
+ if(!r.ok)throw new Error((j&&(j.message||j.msg))||('HTTP '+r.status));return j}
+async function eu(){const a=await rpc('bq_eu',{});return a&&a[0]?a[0]:null}
+async function signup(email,senha,nome){
+ const r=await fetch(URL+'/auth/v1/signup?redirect_to='+encodeURIComponent('https://liviocharlles-tech.github.io/banco-questoes/'),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:senha,data:{nome:nome||''}})});
+ const j=await r.json();if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'Falha ao criar a conta');return j}
 function logout(){put(null);location.replace('index.html')}
-window.BQAUTH={login,session,token,logged:()=>!!get(),email:()=>(get()||{}).email||'',getTextSync,getText,putFile,logout};
+window.BQAUTH={login,session,token,logged:()=>!!get(),email:()=>(get()||{}).email||'',getTextSync,getText,putFile,logout,rpc,eu,signup};
 })();

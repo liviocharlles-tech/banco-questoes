@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://wzfstallegpihgihiefg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><title>Área do estudante</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui,sans-serif;margin:0;background:#f3f5f9;color:#17233c}@media(prefers-color-scheme:dark){body{background:#0f1624;color:#e6ebf5}.c{background:#18223a!important}}
+header{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#2b5fb0;color:#fff}header h1{font-size:18px;margin:0;flex:1}header button{background:#d64545;color:#fff;border:0;padding:8px 14px;border-radius:8px;font-weight:600;font:inherit;cursor:pointer}
+main{max-width:720px;margin:16px auto;padding:0 12px}.c{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}</style></head><body>
+<header><h1>🎓 Área do estudante</h1><button id="s">Sair</button></header>
+<main><div class="c"><h2 id="o" style="margin-top:0">Olá!</h2><p id="t"></p><p>As fichas de exercícios que o professor liberar para você vão aparecer aqui.</p></div></main>
+<script src="d/auth.js?v=nc2"></script><script>
+(function(){const $=s=>document.querySelector(s);if(!BQAUTH.logged()){location.replace('index.html');return}
+$('#s').onclick=()=>BQAUTH.logout();
+BQAUTH.eu().then(e=>{if(!e){BQAUTH.logout();return}if(e.papel!=='aluno'){location.replace('app.html');return}$('#o').textContent='Olá, '+(e.nome||e.email)+'!';$('#t').textContent=e.turma?('Turma: '+e.turma):''}).catch(()=>{})})();
+</script></body></html>

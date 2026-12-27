@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://wzfstallegpihgihiefg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="no-referrer"><title>Usuários · Banco de Questões</title>
+<style>:root{color-scheme:light dark}body{font:15px system-ui,sans-serif;margin:0;background:#f3f5f9;color:#17233c}@media(prefers-color-scheme:dark){body{background:#0f1624;color:#e6ebf5}.c{background:#18223a!important}input,select{background:#0f1624!important;color:#e6ebf5!important;border-color:#33415f!important}th{background:#1f2b47!important}}
+header{display:flex;gap:10px;align-items:center;padding:12px 16px;background:#2b5fb0;color:#fff}header h1{font-size:18px;margin:0;flex:1}header a{background:#f0932b;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600}
+main{max-width:980px;margin:16px auto;padding:0 12px}.c{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{font-size:16px;margin:0 0 12px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}label{font-size:12.5px;display:block;margin-bottom:3px;opacity:.8}input,select{width:100%;box-sizing:border-box;padding:9px;border:1px solid #c5cddd;border-radius:8px;font:inherit}
+button{padding:9px 14px;border:0;border-radius:8px;background:#2f6fed;color:#fff;font:inherit;font-weight:600;cursor:pointer}button.s{background:#6b7686}button.r{background:#d64545}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid rgba(128,128,128,.25)}th{background:#eef2f9}.tag{padding:2px 8px;border-radius:999px;font-size:12px;color:#fff}.admin{background:#7b3fe4}.professor{background:#2f6fed}.aluno{background:#1c8a4d}.off{opacity:.5}
+#msg{margin:8px 0;min-height:18px;font-size:14px}.w{overflow-x:auto}</style></head><body>
+<header><h1>👥 Usuários e permissões</h1><a href="app.html">Voltar</a></header>
+<main>
+<div class="c"><h2 id="ft">Liberar acesso</h2><form id="f"><div><label>E-mail</label><input id="e" type="email" required></div><div><label>Nome</label><input id="n" required></div>
+<div><label>Papel</label><select id="p"><option value="professor">Professor</option><option value="aluno">Estudante</option><option value="admin">Administrador</option></select></div>
+<div><label>Turma (estudante)</label><input id="t" placeholder="ex.: 3º A"></div><div><label>Situação</label><select id="a"><option value="1">Ativo</option><option value="0">Bloqueado</option></select></div>
+<div style="display:flex;gap:8px"><button type="submit">Salvar</button><button type="button" class="s" id="x">Limpar</button></div></form><div id="msg"></div>
+<p style="font-size:13px;opacity:.8;margin:6px 0 0">Depois de liberar, a pessoa abre o app, toca em <b>Criar conta</b> com este mesmo e-mail e confirma pelo link recebido. Sem liberação aqui, a conta não acessa nada.</p></div>
+<div class="c"><h2>Pessoas liberadas</h2><div class="w"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Turma</th><th>Conta</th><th></th></tr></thead><tbody id="l"></tbody></table></div></div>
+</main><script src="d/auth.js?v=nc2"></script><script>
+(function(){const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+if(!BQAUTH.logged()){location.replace('index.html');return}
+const msg=(t,ok)=>{$('#msg').style.color=ok?'#1c8a4d':'#c0392b';$('#msg').textContent=t};let U=[];
+const PN={admin:'Administrador',professor:'Professor',aluno:'Estudante'};
+function draw(){$('#l').innerHTML=U.map((u,i)=>'<tr class="'+(u.ativo?'':'off')+'"><td>'+esc(u.nome||'—')+'</td><td>'+esc(u.email)+'</td><td><span class="tag '+u.papel+'">'+PN[u.papel]+'</span>'+(u.ativo?'':' (bloqueado)')+'</td><td>'+esc(u.turma||'')+'</td><td>'+(u.conta_criada?'✅ criada':'⏳ aguardando')+'</td><td style="white-space:nowrap"><button class="s" data-e="'+i+'">Editar</button> <button class="r" data-d="'+i+'">Remover</button></td></tr>').join('')||'<tr><td colspan="6">Ninguém ainda.</td></tr>';
+ $('#l').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const u=U[b.dataset.e];$('#e').value=u.email;$('#n').value=u.nome||'';$('#p').value=u.papel;$('#t').value=u.turma||'';$('#a').value=u.ativo?'1':'0';$('#ft').textContent='Editar acesso';scrollTo(0,0)});
+ $('#l').querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const u=U[b.dataset.d];if(!confirm('Remover o acesso de '+u.email+'? (A conta continua existindo, mas sem acesso.)'))return;try{await BQAUTH.rpc('bq_usuario_remover',{p_email:u.email});await load();msg('Acesso removido.',1)}catch(e){msg(e.message)}})}
+async function load(){try{U=await BQAUTH.rpc('bq_usuarios_listar',{})||[];draw()}catch(e){document.querySelector('main').innerHTML='<div class="c">Só o administrador pode abrir esta página. <a href="app.html">Voltar</a></div>'}}
+$('#x').onclick=()=>{$('#f').reset();$('#ft').textContent='Liberar acesso';msg('')};
+$('#f').addEventListener('submit',async ev=>{ev.preventDefault();try{await BQAUTH.rpc('bq_usuario_salvar',{p_email:$('#e').value,p_papel:$('#p').value,p_nome:$('#n').value,p_turma:$('#t').value,p_ativo:$('#a').value==='1'});await load();$('#f').reset();$('#ft').textContent='Liberar acesso';msg('Salvo.',1)}catch(e){msg(e.message)}});
+load()})();
+</script></body></html>

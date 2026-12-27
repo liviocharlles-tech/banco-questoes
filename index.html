@@ -18,7 +18,7 @@ button:disabled{opacity:.6;cursor:wait}#msg{margin-top:12px;font-size:14px;color
 <h1>Banco de Questões</h1><p>Matemática · acesso restrito</p>
 <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
 <label for="se">Senha</label><div class="pw"><input id="se" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="se" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
-<button id="b" type="submit">Entrar</button><button type="button" class="lk" id="esq">Esqueci a senha</button><div id="msg" role="alert"></div><div id="ok" role="status"></div>
+<button id="b" type="submit">Entrar</button><button type="button" class="lk" id="esq">Esqueci a senha</button><button type="button" class="lk" id="cri">Criar conta (professor ou estudante)</button><div id="msg" role="alert"></div><div id="ok" role="status"></div>
 </form>
 <form class="bx hid" id="f2" autocomplete="on">
 <h1>Criar nova senha</h1><p id="p2">Digite a nova senha (mínimo 8 caracteres).</p>
@@ -26,7 +26,14 @@ button:disabled{opacity:.6;cursor:wait}#msg{margin-top:12px;font-size:14px;color
 <label for="ns2">Repetir a nova senha</label><div class="pw"><input id="ns2" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="ns2" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
 <button id="b2" type="submit">Salvar nova senha</button><div id="msg2" role="alert" style="margin-top:12px;font-size:14px;color:#c0392b"></div>
 </form>
-<script src="d/auth.js?v=nc1"></script>
+<form class="bx hid" id="f3" autocomplete="on">
+<h1>Criar conta</h1><p>Use o e-mail que a escola liberou para você.</p>
+<label for="cn">Nome</label><input id="cn" type="text" autocomplete="name" required>
+<label for="ce">E-mail</label><input id="ce" type="email" autocomplete="username" required>
+<label for="cs">Senha (mínimo 8 caracteres)</label><div class="pw"><input id="cs" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="cs" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
+<button id="b3" type="submit">Criar conta</button><button type="button" class="lk" id="vol">Voltar ao login</button><div id="msg3" role="alert" style="margin-top:12px;font-size:14px;color:#c0392b"></div><div id="ok3" role="status" style="margin-top:12px;font-size:14px;color:#1c8a4d"></div>
+</form>
+<script src="d/auth.js?v=nc2"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -56,9 +63,17 @@ $('#esq').onclick=async()=>{const em=$('#em').value.trim();$('#msg').textContent
    $('#f2').classList.add('hid');$('#f').classList.remove('hid');$('#ok').textContent='Senha alterada! Entre com a nova senha.';$('#se').focus()}
   catch(e){$('#msg2').textContent=e.message;b.disabled=false}})})();
 try{const e=localStorage.getItem('bq_email');if(e)$('#em').value=e}catch(x){}
-if(BQAUTH.logged()&&BQAUTH.session()&&!/type=recovery/.test(location.hash)){location.replace('app.html')}
+async function irPara(){try{const e=await BQAUTH.eu();if(!e){$('#msg').textContent='Seu e-mail ainda não foi liberado pela escola. Peça ao administrador.';try{localStorage.removeItem('bq_sess')}catch(x){}$('#b').disabled=false;return false}
+ location.replace(e.papel==='aluno'?'aluno.html':'app.html')}catch(x){location.replace('app.html')}return true}
+if(BQAUTH.logged()&&BQAUTH.session()&&!/type=recovery/.test(location.hash)){irPara()}
 $('#f').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('#b');b.disabled=true;$('#msg').textContent='';
- try{await BQAUTH.login($('#em').value.trim(),$('#se').value);try{localStorage.setItem('bq_email',$('#em').value.trim())}catch(x){}location.replace('app.html')}
+ try{await BQAUTH.login($('#em').value.trim(),$('#se').value);try{localStorage.setItem('bq_email',$('#em').value.trim())}catch(x){}await irPara()}
  catch(e){$('#msg').textContent=/Invalid login/i.test(e.message)?'E-mail ou senha incorretos.':e.message;b.disabled=false}});
+$('#cri').onclick=()=>{$('#f').classList.add('hid');$('#f3').classList.remove('hid')};
+$('#vol').onclick=()=>{$('#f3').classList.add('hid');$('#f').classList.remove('hid')};
+$('#f3').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('#b3');b.disabled=true;$('#msg3').textContent='';$('#ok3').textContent='';
+ try{const j=await BQAUTH.signup($('#ce').value.trim(),$('#cs').value,$('#cn').value.trim());
+  $('#ok3').textContent='Conta criada. Confirme o e-mail pelo link que enviamos (veja também o spam) e depois entre.'}
+ catch(e){$('#msg3').textContent=/already|registered/i.test(e.message)?'Esse e-mail já tem conta. Use "Esqueci a senha" se precisar.':e.message}b.disabled=false});
 })();
 </script></body></html>
