@@ -90,7 +90,7 @@ function tmpl(e,v,at){const{sel,vr}=e,ls=e.c.filter(x=>x.k==='line');
 function oleToOmml(bytes){const d=cfbStream(bytes,'Equation Native');if(!d)throw new Un('noeq');const[v,t]=parseMtef(d);return'<m:oMath>'+flush(seq(t,v))+'</m:oMath>'}
 /* ---------- aplica no .docx (base64) ---------- */
 const RUN=/<w:r(?: [^>]*)?>(?:(?!<\/w:r>)[\s\S])*?<w:object[ >][\s\S]*?<\/w:object>(?:(?!<\/w:r>)[\s\S])*?<\/w:r>/g;
-async function fixDocx(b64){
+async function fixDocxEq(b64){
  const z=await JSZip.loadAsync(b64,{base64:true});const f=z.file('word/document.xml');if(!f)return null;
  let doc=await f.async('string');if(doc.indexOf('ProgID="Equation')<0)return null;
  const relx=await z.file('word/_rels/document.xml.rels').async('string');const rm={};
@@ -105,5 +105,31 @@ async function fixDocx(b64){
  if(doc.slice(0,4000).indexOf('xmlns:m=')<0)doc=doc.replace('<w:document ','<w:document xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" ');
  z.file('word/document.xml',doc);
  return{b64:await z.generateAsync({type:'base64',compression:'DEFLATE'}),ok,fail}}
-window.EQFIX={fixDocx,oleToOmml,cfbStream,parseMtef};
+/* ---------- alternativas no padrão A) B) C) D) E) ---------- */
+const P_RE=/<w:p(?: [^>]*)?>[\s\S]*?<\/w:p>/g,T_RE=/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g;
+const LAB=/^[\s\u00a0]*\(?[\s\u00a0]*([A-Ea-e])[\s\u00a0]*\)/;
+function fixAlt(doc){
+ const ps=[];let m;P_RE.lastIndex=0;
+ while((m=P_RE.exec(doc))){const p=m[0];let t='';p.replace(T_RE,(a,x)=>{t+=x;return a});const l=LAB.exec(t);if(l&&t.replace(/\s/g,'').length>2)ps.push({s:m.index,e:m.index+p.length,p,L:l[1]})}
+ let groups=[],cur=null;
+ for(const q of ps){const c=q.L.toLowerCase().charCodeAt(0)-97;
+  if(c===0){cur=[q];groups.push(cur)}else if(cur&&c===cur.length){cur.push(q)}else cur=null}
+ const g=groups.filter(x=>x.length>=4).pop();if(!g)return doc;
+ let out='',pos=0,ch=0;
+ for(const q of g){let st=0,done=false;
+  const np=q.p.replace(T_RE,(a,t)=>{if(done)return a;let i=0,x=t;
+   while(i<x.length&&!done){const c=x[i];if(/[\s\u00a0]/.test(c)){i++;continue}
+    if(st===0&&c==='('){x=x.slice(0,i)+x.slice(i+1);st=1;continue}
+    if(/[A-Ea-e]/.test(c)){x=x.slice(0,i)+c.toUpperCase()+x.slice(i+1)}
+    done=true}
+   return a.replace('>'+t+'<','>'+x+'<')});
+  if(np!==q.p){ch=1;out+=doc.slice(pos,q.s)+np;pos=q.e}}
+ return ch?out+doc.slice(pos):doc}
+async function fixDocxAlt(b64){
+ const z=await JSZip.loadAsync(b64,{base64:true});const f=z.file('word/document.xml');if(!f)return null;
+ const doc=await f.async('string');let n;try{n=fixAlt(doc)}catch(e){return null}
+ if(n===doc)return null;z.file('word/document.xml',n);
+ return{b64:await z.generateAsync({type:'base64',compression:'DEFLATE'}),ok:0,fail:0}}
+async function fixDocx(b64){const r1=await fixDocxAlt(b64);const r2=await fixDocxEq(r1?r1.b64:b64);return r2||r1}
+window.EQFIX={fixDocx,fixAlt,oleToOmml,cfbStream,parseMtef};
 })();
