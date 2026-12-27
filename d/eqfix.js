@@ -136,6 +136,14 @@ async function fixDocxAlt(b64){
  const doc=await f.async('string');let n;try{n=fixAlt(doc)}catch(e){return null}
  if(n===doc)return null;z.file('word/document.xml',n);
  return{b64:await z.generateAsync({type:'base64',compression:'DEFLATE'}),ok:0,fail:0}}
-async function fixDocx(b64){const r1=await fixDocxAlt(b64);const r2=await fixDocxEq(r1?r1.b64:b64);return r2||r1}
-window.EQFIX={fixDocx,fixAlt,oleToOmml,cfbStream,parseMtef};
+async function fixDocxGab(b64){
+ const z=await JSZip.loadAsync(b64,{base64:true});const f=z.file('word/document.xml');if(!f)return null;
+ const doc=await f.async('string');let n=0;
+ const out=doc.replace(/<w:p[ >][\s\S]*?<\/w:p>/g,p=>{if(p.slice(3).search(/<w:p[ >]/)>=0||/<w:drawing|<w:pict|<m:oMath|<w:object|<w:tab\/?>.*<w:br/.test(p))return p;
+  const t=(p.match(/<w:t(?:\s[^>]*)?>[^<]*<\/w:t>/g)||[]).map(x=>x.replace(/<[^>]+>/g,'')).join('');
+  if(/^\s*(resposta|gabarito)\s*(correta)?\s*:?\s*[\[\(]?\s*[A-E]\s*[\]\)]?\s*\.?\s*$/i.test(t)){n++;return''}return p});
+ if(!n)return null;z.file('word/document.xml',out);
+ return{b64:await z.generateAsync({type:'base64',compression:'DEFLATE'}),ok:0,fail:0}}
+async function fixDocx(b64){const r0=await fixDocxGab(b64);const a=r0?r0.b64:b64;const r1=await fixDocxAlt(a);const r2=await fixDocxEq(r1?r1.b64:a);return r2||r1||r0}
+window.EQFIX={fixDocxGab,fixDocx,fixAlt,oleToOmml,cfbStream,parseMtef};
 })();
