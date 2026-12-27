@@ -36,7 +36,7 @@ document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=document.get
 $('#esq').onclick=async()=>{const em=$('#em').value.trim();$('#msg').textContent='';$('#ok').textContent='';
  if(!em){$('#msg').textContent='Digite seu e-mail acima e toque em "Esqueci a senha" de novo.';$('#em').focus();return}
  const b=$('#esq');b.disabled=true;
- try{const r=await fetch(U+'/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:em})});
+ try{const r=await fetch(U+'/auth/v1/recover?redirect_to='+encodeURIComponent('https://liviocharlles-tech.github.io/banco-questoes/'),{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({email:em})});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(/rate|seconds/i.test(j.msg||j.error_description||'')?'Aguarde um minuto antes de pedir outro e-mail.':(j.msg||j.error_description||'Não foi possível enviar o e-mail.'))}
   $('#ok').textContent='Se o e-mail estiver cadastrado, enviamos um link para criar nova senha. Confira também o spam.'}
  catch(e){$('#msg').textContent=e.message}
