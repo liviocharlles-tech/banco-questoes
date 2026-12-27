@@ -55,12 +55,24 @@ async function minhas(){
  const m=modal('<h2>📋 Minhas fichas</h2><div class="m">Carregando…</div>');
  try{const L=await BQAUTH.rpc('bq_fichas_minhas',{})||[];
   const box=m.querySelector('.fcb');
-  box.innerHTML='<h2>📋 Minhas fichas</h2>'+(L.length?'<table><tbody>'+L.map((f,i)=>`<tr><td><b>${esc(f.titulo)}</b><div class="m">${f.total} questões · para: ${esc(f.alvos||'—')}${f.dono?' · por '+esc(f.dono):''}<br>${f.enviados}/${f.destinatarios} enviaram · ${f.aberta?'🟢 aberta':'🔒 fechada'}${f.prazo?' · prazo '+new Date(f.prazo).toLocaleString('pt-BR'):''}</div></td><td style="white-space:nowrap"><button class="bt" data-r="${i}">Resultados</button><button class="bt s" data-t="${i}">${f.aberta?'Fechar':'Abrir'}</button><button class="bt r" data-x="${i}">Excluir</button></td></tr>`).join('')+'</tbody></table>':'<p>Nenhuma ficha ainda. Selecione questões e use “Criar ficha para estudantes”.</p>')+'<button class="bt s" id="fcC">Fechar</button>';
+  box.innerHTML='<h2>📋 Minhas fichas</h2>'+(L.length?'<table><tbody>'+L.map((f,i)=>`<tr><td><b>${esc(f.titulo)}</b><div class="m">${f.total} questões · para: ${esc(f.alvos||'—')}${f.dono?' · por '+esc(f.dono):''}<br>${f.enviados}/${f.destinatarios} enviaram · ${f.aberta?'🟢 aberta':'🔒 fechada'}${f.prazo?' · prazo '+new Date(f.prazo).toLocaleString('pt-BR'):''}</div></td><td style="white-space:nowrap"><button class="bt" data-r="${i}">Resultados</button><button class="bt s" data-p="${i}">Editar prazo</button><button class="bt s" data-t="${i}">${f.aberta?'Fechar':'Abrir'}</button><button class="bt r" data-x="${i}">Excluir</button></td></tr>`).join('')+'</tbody></table>':'<p>Nenhuma ficha ainda. Selecione questões e use “Criar ficha para estudantes”.</p>')+'<button class="bt s" id="fcC">Fechar</button>';
   box.querySelector('#fcC').onclick=()=>m.remove();
   box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{m.remove();resultados(L[b.dataset.r])});
+  box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const f=L[b.dataset.p];m.remove();editarPrazo(f)});
   box.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{const f=L[b.dataset.t];try{await rest('PATCH','bq_ficha?id=eq.'+f.id,{aberta:!f.aberta});m.remove();minhas()}catch(e){alert(e.message)}});
   box.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const f=L[b.dataset.x];if(!confirm('Excluir a ficha "'+f.titulo+'" e todas as respostas dos estudantes? Não dá para desfazer.'))return;try{await rest('DELETE','bq_ficha?id=eq.'+f.id);m.remove();minhas()}catch(e){alert(e.message)}});
  }catch(e){m.querySelector('.m').textContent='Erro: '+e.message}}
+
+function editarPrazo(f){
+ const loc=f.prazo?new Date(new Date(f.prazo).getTime()-new Date(f.prazo).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+ const m=modal(`<h2>⏰ Prazo — ${esc(f.titulo)}</h2><div class="m">${f.prazo?'Prazo atual: '+new Date(f.prazo).toLocaleString('pt-BR'):'Esta ficha está sem prazo.'}</div>
+ <label>Novo prazo</label><input type="datetime-local" id="fcNP" value="${loc}">
+ <div id="fcM" class="m" style="min-height:20px;margin-top:8px"></div>
+ <button class="bt" id="fcSv">Salvar prazo</button><button class="bt s" id="fcSp">Sem prazo</button><button class="bt s" id="fcCa">Cancelar</button>`);
+ const salvar=async v=>{try{await rest('PATCH','bq_ficha?id=eq.'+f.id,{prazo:v});m.remove();minhas()}catch(e){m.querySelector('#fcM').textContent='Erro: '+e.message}};
+ m.querySelector('#fcSv').onclick=()=>{const v=m.querySelector('#fcNP').value;if(!v){m.querySelector('#fcM').textContent='Escolha uma data e hora, ou use “Sem prazo”.';return}salvar(new Date(v).toISOString())};
+ m.querySelector('#fcSp').onclick=()=>salvar(null);
+ m.querySelector('#fcCa').onclick=()=>{m.remove();minhas()}}
 
 async function resultados(f){
  const m=modal(`<h2>Resultados — ${esc(f.titulo)}</h2><div class="m">Carregando…</div>`);
