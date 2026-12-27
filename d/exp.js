@@ -178,7 +178,7 @@ function formatQuestion(doc,nodes,num,colTw,size=20,hl=false){
   if(altIdx.has(i)){
    for(const op of [...k.getElementsByTagNameNS(M,'oMathPara')]){const ms=[...op.children].filter(c=>c.localName==='oMath');const par=op.parentNode;for(const m of ms)par.insertBefore(m,op);par.removeChild(op)}
    stripLead(k,ALT);trimLeadTabs(k);trimTailTabs(k);
-   insertAfterPPr(k,labelRun(doc,String.fromCharCode(97+ai++)+')',true,size));
+   insertAfterPPr(k,labelRun(doc,String.fromCharCode(65+ai++)+')',true,size));
    setPPr(doc,k,{left:852,hanging:426,keep:i!==lastAlt});return}
   const img=k.getElementsByTagNameNS(W,'drawing').length&&!txt(k).trim();
   setPPr(doc,k,{left:img?0:426,keep:i===firstAlt-1,jc:img?'center':'both'})});
