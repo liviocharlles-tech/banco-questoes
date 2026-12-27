@@ -31,7 +31,7 @@ const st=document.createElement('style');st.textContent=`
 .et{width:100%;border-collapse:collapse;font-size:14px}.et th,.et td{text-align:left;padding:8px;border-bottom:1px solid rgba(128,128,128,.25)}
 .et tr.off td{opacity:.55}.wrap{overflow-x:auto}
 @media(prefers-color-scheme:dark){.alert{background:#3a2d10;border-color:#6b5320;color:#ffd27a}.tg.w{background:#3a2d10;color:#ffd27a}.tg.o{background:#12341f;color:#8de0ae}.tg.x{background:#3b1818;color:#ff9c9c}}`;
-document.head.appendChild(st);
+st.textContent+='#bqFicha,#bqFichas{display:none!important}';document.head.appendChild(st);
 function modal(h){const m=document.createElement('div');m.className='fcm';m.innerHTML='<div class="fcb">'+h+'</div>';m.addEventListener('mousedown',e=>{if(e.target===m)m.remove()});document.body.appendChild(m);return m}
 const API=()=>window.bqFichaApi||{};
 let V='q',AT=[],TU=[],ES=[],TSEL='',TFILT='',BUSCA='';
@@ -162,7 +162,13 @@ async function convite(){
  const t='Olá! Você foi cadastrado(a) no Banco de Questões de Matemática.\n\n1) Abra o link: '+LINK+'\n2) Toque em "Criar conta" e use o SEU e-mail (o mesmo que informou ao professor) e crie uma senha.\n3) Confirme pelo link que chegar no seu e-mail.\n4) Entre com e-mail e senha. Dica: no navegador, use "Instalar aplicativo" para ter o ícone na tela inicial.';
  try{await navigator.clipboard.writeText(t);alert('Convite copiado! Cole no WhatsApp ou onde preferir.')}catch(e){prompt('Copie o convite:',t)}}
 
-function menuBtn(){const b=document.getElementById('bqFichas');if(b&&!b._a){b._a=1;b.onclick=window.bqIrAtividades;b.textContent='📋 Atividades dos estudantes'}}
+/* menu ⋯: fecha ao clicar em qualquer item, fora dele ou com Esc */
+document.addEventListener('click',e=>{const mn=document.getElementById('mn');if(!mn||!mn.open)return;const pop=mn.querySelector('.pop');
+ if(!pop||!pop.contains(e.target)||e.target.closest('button'))setTimeout(()=>mn.removeAttribute('open'),0)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const mn=document.getElementById('mn');if(mn)mn.removeAttribute('open')}});
+function botaoCriar(){if(document.getElementById('bqCriarT'))return;const ex=document.getElementById('bExp');if(!ex||!window.bqFichaCriar)return;
+ const b=document.createElement('button');b.id='bqCriarT';b.textContent='📤 Ficha para estudantes';b.title='Cria uma ficha online com as questões selecionadas';b.onclick=()=>window.bqFichaCriar();ex.parentNode.insertBefore(b,ex)}
+function menuBtn(){botaoCriar();const b=document.getElementById('bqFichas');if(b&&!b._a){b._a=1;b.onclick=window.bqIrAtividades}}
 function init(){montar();menuBtn()}
 document.addEventListener('DOMContentLoaded',init);setTimeout(init,900);setTimeout(init,2800);
 })();
