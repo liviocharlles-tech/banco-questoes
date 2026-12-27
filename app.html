@@ -76,7 +76,7 @@ aside{border-radius:0}
 
 .tools #bExp{margin-left:auto}.tools{row-gap:8px}
 .chip.b-cur{background:#fff3d6;color:#8a5a00;border-color:#f3d28a;font-weight:600}@media(prefers-color-scheme:dark){.chip.b-cur{background:#3a2d10;color:#ffd27a;border-color:#6b5320}}
-</style><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b5fb0"><script>(function(){var V='20261227e';fetch('d/versao.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===V)return;if(sessionStorage.getItem('bq_upd')===j.v)return;sessionStorage.setItem('bq_upd',j.v);return Promise.all((j.files||[]).concat([location.pathname]).map(function(f){return fetch(f,{cache:'reload'}).catch(function(){})})).then(function(){location.reload()})}).catch(function(){})})()</script></head><body>
+</style><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b5fb0"><script>(function(){var V='20261227f';fetch('d/versao.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===V)return;if(sessionStorage.getItem('bq_upd')===j.v)return;sessionStorage.setItem('bq_upd',j.v);return Promise.all((j.files||[]).concat([location.pathname]).map(function(f){return fetch(f,{cache:'reload'}).catch(function(){})})).then(function(){location.reload()})}).catch(function(){})})()</script></head><body>
 <header class="top"><div class="brand"><span class="logo">∑</span><h1>Banco de Questões<small>Matemática · Escola Paroquial Nossa Senhora de Fátima</small></h1></div>
 <nav class="tabs" id="tabs"><button class="tab on" data-tab="fichas">Fichas e avaliações</button><button class="tab" data-tab="plan">Planejamento</button><button class="tab" data-tab="aulas">Montar aulas</button></nav>
 <span class="sp"></span>
@@ -129,7 +129,7 @@ function loadChunk(c){if(window.QC&&QC[c])return Promise.resolve(QC[c]);return B
 const byId=id=>IDX.find(q=>q.id===id);
 const gabOf=x=>GAB[x.id]||x.g||'';
 function applyTopics(){for(const x of IDX){if(x.t0===undefined)x.t0=x.t;x.t=TOPO[x.id]||x.t0}}
-function allTopics(){const a=new Set(TL);IDX.forEach(x=>a.add(x.t));return[...a]}
+function allTopics(){const a=new Set(TL);IDX.forEach(x=>a.add(x.t));return[...a].sort((p,q)=>String(p).localeCompare(String(q),'pt-BR',{sensitivity:'base'}))}
 function setTopic(ids,t){ids.forEach(id=>{const x=byId(id);if(!x)return;if(t===x.t0)delete TOPO[id];else TOPO[id]=t;x.t=t});save();render();if(ACT)showPreview(ACT,true)}
 function askNew(){return(window.prompt('Nome do novo conteúdo:')||'').trim()}
 const YB=/(?<!\d)(19[89]\d|20[0-3]\d)(?!\d)/,YA=/(19[89]\d|20[0-3]\d)/;
@@ -148,7 +148,7 @@ function filtered0(noTop){const q=($('#q').value||'').toLowerCase(),st=$('#st').
  return IDX.filter(x=>(noTop||!TOP||x.t===TOP)&&(!fo||window.instFinal(x)===fo)&&(!window.difFilter||window.difFilter(x))&&(!q||(x.x+' '+x.f+' '+x.t+' '+x.id).toLowerCase().includes(q))&&
   (st==='all'||(st==='new'&&!USED[x.id])||(st==='used'&&USED[x.id])||(st==='sel'&&SEL.has(x.id))||(st==='dup'&&DUPS[x.id])||(st==='cur'&&isCur(x))))}
 function filtered(){return sortRows(filtered0())}
-function topics(){const c={};const FR=filtered0(true);FR.forEach(x=>c[x.t]=(c[x.t]||0)+1);const ent=Object.entries(c).sort((a,b)=>b[1]-a[1]);
+function topics(){const c={};const FR=filtered0(true);FR.forEach(x=>c[x.t]=(c[x.t]||0)+1);const ent=Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0],'pt-BR',{sensitivity:'base'}));
  $('#tops').innerHTML='<div class="tp'+(TOP?'':' on')+'" data-t="">Todos os conteúdos<span>'+FR.length+'</span></div>'+ent.map(([t,n])=>'<div class="tp'+(TOP===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+'<span>'+n+'</span></div>').join('');
  $('#tops').querySelectorAll('.tp').forEach(e=>e.onclick=()=>{TOP=e.dataset.t;PAGE=0;render(true)});
  $('#topSel').innerHTML='<option value="">Todos os conteúdos ('+FR.length+')</option>'+ent.map(([t,n])=>'<option value="'+esc(t)+'"'+(TOP===t?' selected':'')+'>'+esc(t)+' ('+n+')</option>').join('')}
