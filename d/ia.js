@@ -218,21 +218,22 @@ async function fromImages(key,model,canvases,fname){const res=[];
    const alts=(q.alternativas||[]).slice(0,5);while(alts.length<5)alts.push('');
    res.push({src:'ai',file:fname,stem:q.enunciado||'',alts,gen:q.geradas||[],topic:TOPICS.includes(q.conteudo)?q.conteudo:TOPICS[TOPICS.length-1],origin:q.origem||'',gab:/^[A-E]$/.test(q.gabarito||'')?q.gabarito:null,fig,note:q.revisar||'',inc:true})}}
  return res}
+let DG={b:0,curto:0,nm:0,inc:0};
 function blocksFrom(src,fname){const res=[];
- for(const b of src.blocks){let els=b.els,gab=null;
+ for(const b of src.blocks){DG.b++;let els=b.els,gab=null;
   for(let k=1;k<els.length;k++){if(/^(Resposta|Resolu[çc][ãa]o|Gabarito)\b/i.test(TXT(els[k]).trim())){const tail=els.slice(k,k+3).map(TXT).join(' ');const m=tail.match(/\[([A-E])\]|Resposta\s*:?\s*([A-E])\b/);if(m)gab=m[1]||m[2];els=els.slice(0,k);break}}
   els=els.filter((e,i)=>!(e.localName==='p'&&/^\s*Conte[úu]do:/.test(TXT(e))));
-  const text=els.map(TXT).join(' ').replace(/\s+/g,' ').trim();if(text.length<30)continue;
-  if(window.nmScore&&window.nmScore(text)>=3){window.__nmSkip=(window.__nmSkip||0)+1;continue}
+  const text=els.map(TXT).join(' ').replace(/\s+/g,' ').trim();if(text.length<30){DG.curto++;continue}
+  if(window.nmScore&&window.nmScore(text)>=3){window.__nmSkip=(window.__nmSkip||0)+1;DG.nm++;continue}
   const letters=altsOf(els);const c={src:'docx',file:fname.replace(/\.docx$/i,''),els,srcz:src,text,nalt:letters.length,topic:b.topic?kwTopic(b.topic):kwTopic(text+' '+fname),origin:'',gab,inc:true,extra:[],gen:[],note:''};
   res.push(c)}
  return res}
-async function fromDocx(key,model,file){const src=await splitDocx(file);const res=blocksFrom(src,file.name);const need=res.filter(c=>c.nalt<5);
+async function fromDocx(key,model,file){DG={b:0,curto:0,nm:0,inc:0};const src=await splitDocx(file);const res=blocksFrom(src,file.name);const need=res.filter(c=>c.nalt<5);
  for(let i=0;i<need.length;i+=8){const grp=need.slice(i,i+8);log(`Completando alternativas (${i+1}–${i+grp.length} de ${need.length})…`);
   const items=grp.map((c,k)=>({i:k,texto:c.text,alternativas_existentes:c.nalt}));
   const p=`Cada item é uma questão de Matemática extraída de um documento (equações podem aparecer como texto desordenado ou faltar). "alternativas_existentes" é quantas alternativas (A, B, …) o item já tem no texto.\nResponda JSON: {"itens":[{"i":0,"novas":["texto da próxima alternativa",...],"gabarito":"A..E ou null","conteudo":"um de: ${TOPICS.join(' | ')}","revisar":"motivo ou vazio"}]}\n"novas" deve conter as alternativas que faltam para chegar a exatamente 5, na ordem (as seguintes às existentes; se a questão for discursiva e existentes=0, resolva-a e crie as 5 alternativas com UMA correta). Alternativas sem a letra, fórmulas em $latex$. Itens:\n${JSON.stringify(items)}`;
   try{const j=parseJ(await callAI(key,model,[{type:'text',text:p}],SYS));for(const it of j.itens||[]){const c=grp[it.i];if(!c)continue;c.extra=(it.novas||[]).slice(0,5-c.nalt);c.gen=c.extra.map((_,x)=>c.nalt+x);if(it.gabarito&&/^[A-E]$/.test(it.gabarito)&&!c.gab)c.gab=it.gabarito;if(TOPICS.includes(it.conteudo))c.topic=it.conteudo;c.note=it.revisar||''}}catch(e){grp.forEach(c=>c.note='Falha da IA: '+e.message)}}
- return res.filter(c=>c.nalt+(c.extra||[]).length>=5)}
+ res.forEach(c=>{if(c.nalt+(c.extra||[]).length<5){DG.inc++;c.inc=false;c.note=(c.note?c.note+' · ':'')+'Alternativas incompletas ('+(c.nalt+(c.extra||[]).length)+' de 5): complete antes de incluir.'}});return res}
 function aiText(c){return(c.stem+' '+c.alts.join(' ')).replace(/\$/g,'')}
 function markDups(){const pool=window.QINDEX.slice();for(const c of CANDS){const t=c.src==='ai'?aiText(c):c.text;const d=findDup(t,pool);c.dup=d;if(d)c.inc=false}
  // repetição dentro do próprio envio
@@ -280,7 +281,7 @@ $('#iaGo').onclick=async()=>{const key=$('#iaKey').value.trim(),model=$('#iaMode
    else if(/^(png|jpe?g|webp)$/.test(ext))CANDS.push(...await fromImages(key,model,[await imgCanvas(f)],f.name));
    else if(ext==='doc'){if(await convOn()){try{CANDS.push(...await fromDocx(key,model,await convDoc(f)))}catch(e){log(f.name+': erro na conversão — '+e.message)}}else log(f.name+': .doc antigo — rode InstalarConversor.bat (uma vez) e analise de novo.')}
    else log(f.name+': formato não suportado.')}
-  markDups();renderCands();log('Análise concluída. Revise e adicione.')}catch(e){log('Erro: '+e.message)}finally{$('#iaGo').disabled=false}};
+  markDups();renderCands();log(CANDS.length?'Análise concluída: '+CANDS.length+' questão(ões). Revise e adicione.'+(DG.inc?' ('+DG.inc+' com alternativas incompletas, desmarcadas)':''):'Nenhuma questão encontrada. Blocos lidos no arquivo: '+DG.b+' · descartados por texto muito curto: '+DG.curto+' · por não parecerem de Matemática: '+DG.nm+'. Se o arquivo tem questões, me avise o nome dele para eu ajustar a leitura.')}catch(e){log('Erro: '+e.message)}finally{$('#iaGo').disabled=false}};
 async function tplMini(){if(TPL)return TPL;const x=window.QINDEX.find(q=>q.c!==undefined&&q.c!=='x');await loadChunk(x.c);TPL=QC[x.c][x.id].m;return TPL}
 window.getTemplate=()=>tplMini();
 async function buildAiMini(c){const z=await JSZip.loadAsync(b64u8(await tplMini()));let x=await z.file('word/document.xml').async('string');
