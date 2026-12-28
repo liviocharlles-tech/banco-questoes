@@ -305,7 +305,9 @@ async function buildDocx(ids,o,getQ,IDX){
  body.appendChild(sectPara(dx,deriveSect(dx,tpl.sect1,{noRefs:1,cont:1,cols:1,margins:later}),(o.t1||o.t2||o.versao)?16:2));
  let num=Math.max(1,parseInt(o.start)||1),uid=0;
  for(let i=0;i<ids.length;i++){
-  const x=IDX.find(y=>y.id===ids[i]);const q=await getQ(x);const z=await JSZip.loadAsync(b64(q.m));const tag='q'+i+'_';
+  const x=IDX.find(y=>y.id===ids[i]);let q=null;try{q=x&&await getQ(x)}catch(e){}
+  if(!q||!q.m){(window.__expFalt=window.__expFalt||[]).push(ids[i]);continue}
+  const z=await JSZip.loadAsync(b64(q.m));const tag='q'+i+'_';
   let qx=await z.file('word/document.xml').async('string');if(window.FIGURAS)try{qx=await FIGURAS.formas(qx)}catch(e){}
   const qd=P.parseFromString(qx,'application/xml');
   let figs=0;if(window.FIGURAS){let nf=0;figs=FIGURAS.emLinha(qd,b=>{const nm=tag+'fig'+(nf++)+'.png',id='rIdF'+i+'_'+nf;base.file('word/media/'+nm,b64(b),{createFolders:false});
@@ -389,11 +391,11 @@ window.openExport=function(ids,getQ,IDX,done){
   const o={name:clean($('#exName').value)||('Lista de questões - '+stamp),school:$('#exSchool').value.trim()||DEF.school,serie:$('#exSerie').value.trim()||DEF.serie,prof:$('#exProf').value.trim()||DEF.prof,t1:$('#exT1').value,t2:$('#exT2').value,start:parseInt($('#exStart').value)||1,cols:+$('#exCols').value||2,used:$('#exUsed').checked,sel:$('#exHdr').value,tipo:$('#exTipo').value,vers:+$('#exVers').value||1,pag:$('#exPag').checked,resp:$('#exResp').checked};if(o.tipo==='adaptada'){if(!/adaptad/i.test(o.name))o.name+=' - ADAPTADA';if(o.t1.trim()&&!/adaptad/i.test(o.t1))o.t1=o.t1.trim()+' – ADAPTADA'}
   o.size=o.tipo==='adaptada'?28:o.tipo==='avaliacao'?22:20;o.adapt=o.tipo==='adaptada';
   saveCfg(Object.assign({},o,{name:undefined,t1:o.adapt?o.t1.replace(/\s*[–-]\s*ADAPTADA\s*$/i,''):o.t1,tipo:o.adapt?'ficha':o.tipo}));const b=$('#exGo');b.disabled=true;b.textContent='Montando…';
-  try{const files=[];const L='ABCDE';const seen=new Set([ids.join()]);
+  window.__expFalt=[];try{const files=[];const L='ABCDE';const seen=new Set([ids.join()]);
    for(let v=0;v<o.vers;v++){let order=ids.slice();
     if(v>0){for(let t=0;t<50;t++){order=shuffle(ids);if(!seen.has(order.join())||ids.length<3)break}seen.add(order.join())}
     const ov=Object.assign({},o,{versao:o.vers>1?'VERSÃO '+L[v]:''});
     files.push({blob:await buildDocx(order,ov,getQ,IDX),name:o.name+(o.vers>1?' - Versão '+L[v]:'')+'.docx'})}
-   d.hidden=true;done(files,o)}catch(e){console.error(e);alert('Erro ao montar o documento: '+e.message)}finally{b.disabled=false;b.textContent='Exportar'}};
+   d.hidden=true;done(files,o);{const F=[...new Set(window.__expFalt||[])];if(F.length)setTimeout(()=>alert('Atenção: '+F.length+' questão(ões) não foi(ram) incluída(s) porque o arquivo dela não foi encontrado neste aparelho:\n'+F.map(i=>typeof window.qLabel==='function'?window.qLabel(i):i).join(', ')+'\n\nSe forem questões adicionadas por você, abra o app no aparelho onde você as adicionou e sincronize (ou adicione de novo).'),300)}}catch(e){console.error(e);alert('Erro ao montar o documento: '+e.message)}finally{b.disabled=false;b.textContent='Exportar'}};
 };
 })();
