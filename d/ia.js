@@ -277,15 +277,12 @@ function updInfo(){const n=CANDS.filter(c=>c.inc).length;$('#iaAddInfo').textCon
 function applyFilt(){M.querySelectorAll('#iaRes .cand').forEach(d=>{const k=d.dataset.k,g=d.dataset.g;d.hidden=!(FILT==='all'||FILT===k)});M.querySelectorAll('#iaTb .fl button').forEach(b=>b.classList.toggle('on',b.dataset.f===FILT))}
 function toolbar(){const tb=document.createElement('div');tb.className='tb';tb.id='iaTb';const nd=CANDS.filter(c=>c.dup).length,ng=CANDS.filter(c=>!c.gab).length;
  tb.innerHTML=`<div id="iaSum" style="flex-basis:100%"></div><span class="fl"><button data-f="all">Todas</button> <button data-f="ok">✅ Prontas</button> <button data-f="att">⚠ Atenção</button> <button data-f="dup">Repetidas</button></span><span class="sp" style="flex:1"></span><b id="iaTbN"></b>
- <button id="tbOk" class="p">✔ Marcar só as prontas</button><button id="tbAll">Marcar visíveis</button><button id="tbNone">Desmarcar visíveis</button><label class="hint"><input type="checkbox" id="tbGrp" ${GRP?'checked':''}> Agrupar por conteúdo</label>
- <select id="tbT">${(window.allTopics?window.allTopics():TOPICS).map(t=>`<option>${esc(t)}</option>`).join('')}</select><button id="tbSet">Definir conteúdo das marcadas</button><button id="tbNew">＋ Outros arquivos</button>`;
+ <button id="tbOk" class="p">✔ Marcar só as prontas</button><button id="tbAll">Marcar visíveis</button><button id="tbNone">Desmarcar visíveis</button><button id="tbNew">＋ Outros arquivos</button>`;
  tb.querySelectorAll('.fl button').forEach(b=>b.onclick=()=>{FILT=b.dataset.f;applyFilt()});
  const vis=()=>[...M.querySelectorAll('#iaRes .cand')].filter(d=>!d.hidden);
  tb.querySelector('#tbAll').onclick=()=>{vis().forEach(d=>{const i=[...M.querySelectorAll('#iaRes .cand')].indexOf(d);d.querySelector('.ci').checked=true;d.querySelector('.ci').onchange({target:{checked:true}})})};
  tb.querySelector('#tbOk').onclick=()=>{M.querySelectorAll('#iaRes .cand').forEach(d=>{const c=d._c;const v=chk(c).ok&&!c.dup;d.querySelector('.ci').checked=v;d.querySelector('.ci').onchange({target:{checked:v}})})};
  tb.querySelector('#tbNone').onclick=()=>{vis().forEach(d=>{d.querySelector('.ci').checked=false;d.querySelector('.ci').onchange({target:{checked:false}})})};
- tb.querySelector('#tbGrp').onchange=e=>{GRP=e.target.checked;renderCands()};
- tb.querySelector('#tbSet').onclick=()=>{const t=tb.querySelector('#tbT').value;CANDS.filter(c=>c.inc).forEach(c=>c.topic=t);renderCands()};
  tb.querySelector('#tbNew').onclick=()=>{if(CANDS.some(c=>c.inc)&&!confirm('Descartar esta lista e enviar outros arquivos?'))return;CANDS=[];$('#iaRes').innerHTML='';$('#iaAddRow').hidden=true;M.classList.remove('rev');log('')};
  return tb}
 
