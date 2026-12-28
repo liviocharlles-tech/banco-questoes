@@ -31,7 +31,7 @@ const st=document.createElement('style');st.textContent=`
 .et{width:100%;border-collapse:collapse;font-size:14px}.et th,.et td{text-align:left;padding:8px;border-bottom:1px solid rgba(128,128,128,.25)}
 .et tr.off td{opacity:.55}.wrap{overflow-x:auto}
 @media(prefers-color-scheme:dark){.alert{background:#3a2d10;border-color:#6b5320;color:#ffd27a}.tg.w{background:#3a2d10;color:#ffd27a}.tg.o{background:#12341f;color:#8de0ae}.tg.x{background:#3b1818;color:#ff9c9c}}`;
-st.textContent+='#bqFicha,#bqFichas{display:none!important}';document.head.appendChild(st);
+st.textContent+='#bqFicha,#bqFichas{display:none!important}';st.textContent+='.tools button.mvd{display:none!important}#iaM #iaTools{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}#iaM #iaTools h4{margin:0 0 8px;font-size:13px;color:var(--mut);font-weight:600}#iaM #iaTools button{margin:0 6px 6px 0}';document.head.appendChild(st);
 function modal(h){const m=document.createElement('div');m.className='fcm';m.innerHTML='<div class="fcb">'+h+'</div>';m.addEventListener('mousedown',e=>{if(e.target===m)m.remove()});document.body.appendChild(m);return m}
 const API=()=>window.bqFichaApi||{};
 let V='q',AT=[],TU=[],ES=[],TSEL='',TFILT='',BUSCA='';
@@ -168,7 +168,19 @@ document.addEventListener('click',e=>{const mn=document.getElementById('mn');if(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const mn=document.getElementById('mn');if(mn)mn.removeAttribute('open')}});
 function botaoCriar(){if(document.getElementById('bqCriarT'))return;const ex=document.getElementById('bExp');if(!ex||!window.bqFichaCriar)return;
  const b=document.createElement('button');b.id='bqCriarT';b.textContent='📤 Ficha para estudantes';b.title='Cria uma ficha online com as questões selecionadas';b.onclick=()=>window.bqFichaCriar();ex.parentNode.insertBefore(b,ex)}
-function menuBtn(){botaoCriar();const b=document.getElementById('bqFichas');if(b&&!b._a){b._a=1;b.onclick=window.bqIrAtividades}}
+/* barra de ferramentas enxuta: só Adicionar, Ficha para estudantes e Gerar ficha/prova; o resto vai para dentro de Adicionar */
+const KEEP=new Set(['bIA','bExp','bqCriarT']);
+function enxuga(){const t=document.querySelector('#pFichas .tools');if(!t)return;
+ t.querySelectorAll('button').forEach(b=>{if(!KEEP.has(b.id)&&!b.classList.contains('mvd'))b.classList.add('mvd')});
+ const ia=document.getElementById('bIA');if(ia&&!ia._r){ia._r=1;[...ia.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim())n.textContent='Adicionar questões'})}}
+function proxies(){const M=document.getElementById('iaM');if(!M)return;const w=M.querySelector('.opt.wide');if(!w)return;let box=M.querySelector('#iaTools');if(box)box.remove();
+ const mv=[...document.querySelectorAll('#pFichas .tools button.mvd')];if(!mv.length)return;
+ box=document.createElement('div');box.id='iaTools';box.innerHTML='<h4>Outras ferramentas do banco</h4>';
+ mv.forEach(b=>{const x=document.createElement('button');x.type='button';x.textContent=(b.textContent||b.title||'').trim();x.disabled=b.disabled;if(b.disabled)x.title='Disponível quando houver questões selecionadas';
+  x.onclick=()=>{const c=M.querySelector('#iaClose');if(c)c.click();setTimeout(()=>b.click(),50)};box.appendChild(x)});
+ w.appendChild(box)}
+function ligaIA(){if(window.openIA&&!window.openIA._w){const o=window.openIA;const f=function(){const r=o.apply(this,arguments);try{enxuga();proxies()}catch(e){}return r};f._w=1;window.openIA=f}}
+function menuBtn(){enxuga();ligaIA();botaoCriar();const b=document.getElementById('bqFichas');if(b&&!b._a){b._a=1;b.onclick=window.bqIrAtividades}}
 function init(){montar();menuBtn()}
-document.addEventListener('DOMContentLoaded',init);setTimeout(init,900);setTimeout(init,2800);
+document.addEventListener('DOMContentLoaded',init);setTimeout(init,900);setTimeout(init,2800);setTimeout(init,6000);try{new MutationObserver(()=>enxuga()).observe(document.getElementById('pFichas')||document.body,{childList:true,subtree:true})}catch(e){}
 })();
