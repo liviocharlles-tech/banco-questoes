@@ -165,7 +165,7 @@ const SYS='Você extrai e organiza questões de Matemática para um banco de que
 const IMGPROMPT=()=>`Nas imagens a seguir há questões de Matemática. Extraia TODAS as questões de Matemática, transcrevendo fielmente o enunciado. IGNORE e NÃO inclua questões de outras disciplinas (Física, Química, Biologia, Português, História, Geografia, Inglês etc.), mesmo que estejam na mesma prova.\nJSON: {"questoes":[{"origem":"banca/ano se constar, senão vazio","enunciado":"texto com $latex$","alternativas":["a1","a2","a3","a4","a5"],"geradas":[índices 0-4 das alternativas que VOCÊ criou],"gabarito":"A..E ou null","conteudo":"um de: ${TOPICS.join(' | ')}","figura":{"imagem":N,"caixa":[esquerda,topo,direita,base]}|null,"revisar":"motivo ou vazio"}]}\nRegras: alternativas sem a letra; devem ser exatamente 5 — se o original tiver menos, crie as faltantes (erros típicos de aluno) e liste os índices em "geradas"; se a questão for discursiva, resolva-a, transforme em múltipla escolha com 5 alternativas e explique em "revisar"; "figura" = retângulo normalizado (0 a 1) da figura/gráfico/tabela-imagem que pertence à questão na imagem número N (1,2,...), ou null se não houver; não invente questões que não estejam nas imagens.`;
 /* ---------- interface ---------- */
 const css=`#iaM{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;display:none;overflow:auto;padding:20px 12px}
-#iaM .box{display:flex;flex-direction:column;max-height:calc(100vh - 40px);background:var(--bg);color:var(--ink);max-width:880px;margin:0 auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+#iaM .box{display:flex;flex-direction:column;max-height:calc(100vh - 40px);background:var(--bg);color:var(--ink);max-width:1060px;margin:0 auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
 #iaM .hd{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}#iaM .hd h2{margin:0;font-size:18px;flex:1}
 #iaM .bd{padding:14px 18px;display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start;overflow:auto;flex:1;min-height:0}@media(max-width:760px){#iaM .bd{grid-template-columns:1fr}}
 #iaM .opt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;align-self:stretch}#iaM .opt h3{margin:0 0 4px;font-size:15.5px}
@@ -176,7 +176,7 @@ const css=`#iaM{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;
 #iaM textarea{width:100%;min-height:70px}#iaM .cand{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}#iaM .cand.dup{border-color:var(--warn)}
 #iaM .warn{color:var(--warn);font-size:13px}#iaM .hint{color:var(--mut);font-size:13px}#iaM img{max-width:100%;max-height:260px}#iaM #iaLog,#iaM #iaDirLog{font-size:13.5px;color:var(--mut);white-space:pre-wrap}
 #iaM details.cfg{margin-top:10px;font-size:13.5px}#iaM details.cfg summary{cursor:pointer;color:var(--pri)}
-#iaM [hidden]{display:none!important}#iaM .bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;align-items:center}`;
+#iaM.rev .opt{display:none}#iaM.rev .bd{display:block}#iaM .tb{position:sticky;top:-14px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}#iaM .tb .fl button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;font-size:13px}#iaM .tb .fl button.on{background:var(--pri);border-color:var(--pri);color:#fff}#iaM h3.gp{margin:14px 0 8px;font-size:15px;color:var(--pri)}#iaM .cand .nn{font-weight:700;color:var(--mut)}#iaM .cand.off{opacity:.55}#iaM [hidden]{display:none!important}#iaM .bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;align-items:center}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const M=document.createElement('div');M.id='iaM';M.innerHTML=`<div class="box"><div class="hd"><h2>Adicionar questões ao banco</h2><span id="cvSt" class="hint"></span><button id="iaClose">Fechar ✕</button></div>
 <div class="bd">
@@ -237,10 +237,12 @@ function aiText(c){return(c.stem+' '+c.alts.join(' ')).replace(/\$/g,'')}
 function markDups(){const pool=window.QINDEX.slice();for(const c of CANDS){const t=c.src==='ai'?aiText(c):c.text;const d=findDup(t,pool);c.dup=d;if(d)c.inc=false}
  // repetição dentro do próprio envio
  const seen=[];for(const c of CANDS){const t=c.src==='ai'?aiText(c):c.text;const w=wordList(t);const hit=seen.find(s=>sim(w,s.w)>=.8);if(hit){c.dup=c.dup||{id:'(outra questão deste envio)',s:sim(w,hit.w)};c.inc=false}else seen.push({w})}}
-function renderCands(){const R=$('#iaRes');R.innerHTML='';
- CANDS.forEach((c,idx)=>{const d=document.createElement('div');d.className='cand'+(c.dup?' dup':'');
+let FILT='all',GRP=false;
+function renderCands(){const R=$('#iaRes');R.innerHTML='';M.classList.toggle('rev',CANDS.length>0);
+ const ord=CANDS.map((c,i)=>i);if(GRP)ord.sort((a,b)=>String(CANDS[a].topic).localeCompare(String(CANDS[b].topic),'pt')||a-b);let lastT=null;
+ ord.forEach(idx=>{const c=CANDS[idx];if(GRP&&c.topic!==lastT){lastT=c.topic;R.insertAdjacentHTML('beforeend','<h3 class="gp">'+esc(c.topic)+'</h3>')}const d=document.createElement('div');d.className='cand'+(c.dup?' dup':'')+(c.inc?'':' off');d.dataset.k=c.dup?'dup':'new';d.dataset.g=c.gab?'1':'0';
   const prev=document.createElement('div');prev.className='body';
-  d.innerHTML=`<div class="iar"><label><input type="checkbox" class="ci" ${c.inc?'checked':''}> Incluir</label><select class="ct">${[...new Set([...(window.allTopics?window.allTopics():TOPICS),c.topic])].map(t=>`<option${t===c.topic?' selected':''}>${esc(t)}</option>`).join('')}</select><span class="hint">${esc(c.file)}${c.origin?' · '+esc(c.origin):''}</span><label class="hint">Gabarito <select class="cg"><option value="">—</option>${'ABCDE'.split('').map(l=>`<option${c.gab===l?' selected':''}>${l}</option>`).join('')}</select></label></div>`+
+  d.innerHTML=`<div class="iar"><span class="nn">#${idx+1}</span><label><input type="checkbox" class="ci" ${c.inc?'checked':''}> Incluir</label><select class="ct">${[...new Set([...(window.allTopics?window.allTopics():TOPICS),c.topic])].map(t=>`<option${t===c.topic?' selected':''}>${esc(t)}</option>`).join('')}</select><span class="hint">${esc(c.file)}${c.origin?' · '+esc(c.origin):''}</span><label class="hint">Gabarito <select class="cg"><option value="">—</option>${'ABCDE'.split('').map(l=>`<option${c.gab===l?' selected':''}>${l}</option>`).join('')}</select></label></div>`+
    (c.dup?`<div class="warn">Possível repetição: parecida com ${esc(c.dup.id)} (${Math.round(c.dup.s*100)}% de semelhança). Vem desmarcada; marque “Incluir” para adicionar mesmo assim.</div>`:'')+(c.note?`<div class="warn">IA: ${esc(c.note)}</div>`:'')+(c.gen&&c.gen.length?`<div class="warn">Alternativas criadas pela IA: ${c.gen.map(i=>String.fromCharCode(65+i)).join(', ')} — revise.</div>`:'');
   d.appendChild(prev);
   if(c.src==='ai'){const ta=document.createElement('textarea');ta.value=c.stem;const ta2=document.createElement('textarea');ta2.value=c.alts.join('\n');ta2.style.minHeight='100px';
@@ -250,8 +252,24 @@ function renderCands(){const R=$('#iaRes');R.innerHTML='';
    const cf=d.querySelector('.cf');if(cf)cf.onchange=()=>{c.noFig=!cf.checked}}
   else{prev.innerHTML='<em class="hint">carregando prévia…</em>';previewDocxHtml(c.srcz,c.els,c.extra,c.nalt).then(h=>{prev.innerHTML=h;c.html=h});
    if(c.extra&&c.extra.length){d.insertAdjacentHTML('beforeend','<div class="hint">Alternativas a acrescentar (uma por linha, sem a letra):</div>');const ta=document.createElement('textarea');ta.value=c.extra.join('\n');ta.oninput=()=>{c.extra=ta.value.split('\n').filter(x=>x.trim());previewDocxHtml(c.srcz,c.els,c.extra,c.nalt).then(h=>{prev.innerHTML=h;c.html=h})};d.appendChild(ta)}}
-  d.querySelector('.ci').onchange=e=>c.inc=e.target.checked;d.querySelector('.ct').onchange=e=>c.topic=e.target.value;d.querySelector('.cg').onchange=e=>c.gab=e.target.value||null;R.appendChild(d)});
- $('#iaAddRow').hidden=!CANDS.length;$('#iaAddInfo').textContent=CANDS.length+' questões encontradas · '+CANDS.filter(c=>c.dup).length+' possíveis repetidas'}
+  d.querySelector('.ci').onchange=e=>{c.inc=e.target.checked;d.classList.toggle('off',!c.inc);updInfo()};d.querySelector('.ct').onchange=e=>{c.topic=e.target.value;if(GRP)renderCands()};d.querySelector('.cg').onchange=e=>{c.gab=e.target.value||null;d.dataset.g=c.gab?'1':'0'};R.appendChild(d)});
+ if(CANDS.length)R.insertBefore(toolbar(),R.firstChild);applyFilt();
+ $('#iaAddRow').hidden=!CANDS.length;updInfo()}
+function updInfo(){const n=CANDS.filter(c=>c.inc).length;$('#iaAddInfo').textContent=CANDS.length+' questões encontradas · '+CANDS.filter(c=>c.dup).length+' possíveis repetidas · '+n+' marcada(s)';$('#iaAdd').textContent='Adicionar '+n+' selecionada'+(n===1?'':'s')+' ao banco';const t=M.querySelector('#iaTbN');if(t)t.textContent=n+' marcada(s)'}
+function applyFilt(){M.querySelectorAll('#iaRes .cand').forEach(d=>{const k=d.dataset.k,g=d.dataset.g;d.hidden=!(FILT==='all'||(FILT==='new'&&k==='new')||(FILT==='dup'&&k==='dup')||(FILT==='nog'&&g==='0'))});M.querySelectorAll('#iaTb .fl button').forEach(b=>b.classList.toggle('on',b.dataset.f===FILT))}
+function toolbar(){const tb=document.createElement('div');tb.className='tb';tb.id='iaTb';const nd=CANDS.filter(c=>c.dup).length,ng=CANDS.filter(c=>!c.gab).length;
+ tb.innerHTML=`<span class="fl"><button data-f="all">Todas (${CANDS.length})</button> <button data-f="new">Novas (${CANDS.length-nd})</button> <button data-f="dup">Repetidas (${nd})</button> <button data-f="nog">Sem gabarito (${ng})</button></span><span class="sp" style="flex:1"></span><b id="iaTbN"></b>
+ <button id="tbAll">Marcar visíveis</button><button id="tbNone">Desmarcar visíveis</button><label class="hint"><input type="checkbox" id="tbGrp" ${GRP?'checked':''}> Agrupar por conteúdo</label>
+ <select id="tbT">${(window.allTopics?window.allTopics():TOPICS).map(t=>`<option>${esc(t)}</option>`).join('')}</select><button id="tbSet">Definir conteúdo das marcadas</button><button id="tbNew">＋ Outros arquivos</button>`;
+ tb.querySelectorAll('.fl button').forEach(b=>b.onclick=()=>{FILT=b.dataset.f;applyFilt()});
+ const vis=()=>[...M.querySelectorAll('#iaRes .cand')].filter(d=>!d.hidden);
+ tb.querySelector('#tbAll').onclick=()=>{vis().forEach(d=>{const i=[...M.querySelectorAll('#iaRes .cand')].indexOf(d);d.querySelector('.ci').checked=true;d.querySelector('.ci').onchange({target:{checked:true}})})};
+ tb.querySelector('#tbNone').onclick=()=>{vis().forEach(d=>{d.querySelector('.ci').checked=false;d.querySelector('.ci').onchange({target:{checked:false}})})};
+ tb.querySelector('#tbGrp').onchange=e=>{GRP=e.target.checked;renderCands()};
+ tb.querySelector('#tbSet').onclick=()=>{const t=tb.querySelector('#tbT').value;CANDS.filter(c=>c.inc).forEach(c=>c.topic=t);renderCands()};
+ tb.querySelector('#tbNew').onclick=()=>{if(CANDS.some(c=>c.inc)&&!confirm('Descartar esta lista e enviar outros arquivos?'))return;CANDS=[];$('#iaRes').innerHTML='';$('#iaAddRow').hidden=true;M.classList.remove('rev');log('')};
+ return tb}
+
 $('#iaGo').onclick=async()=>{const key=$('#iaKey').value.trim(),model=$('#iaModel').value.trim();const files=[...$('#iaFile').files];
  if(!key){$('#iaCfg').open=true;log('Informe a chave de API abaixo e clique em “Analisar os arquivos escolhidos”.');return}if(!files.length){log('Escolha ao menos um arquivo.');return}
  try{if(key)localStorage.setItem('bq_key',key);localStorage.setItem('bq_model',model)}catch(e){}
