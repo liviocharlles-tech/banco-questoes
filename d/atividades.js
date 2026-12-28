@@ -104,9 +104,9 @@ function desenhaEs(){
   <button class="b sm s" id="tNew" style="margin-top:4px">➕ Nova turma</button>
   ${TSEL&&TSEL!=='__s'?`<div style="margin-top:8px"><button class="b sm s" id="tRen">✏️ Renomear turma</button> <button class="b sm r" id="tDel">🗑 Excluir turma</button></div>`:''}</div>
  <div><div class="row"><h3 style="margin:0">${TSEL===''?'Todos os estudantes':TSEL==='__s'?'Sem turma':esc(TSEL)} <span class="m">(${lista.length})</span></h3><span class="sp"></span>
-  <button class="b sm s" id="eMv" disabled>Mover selecionados…</button><button class="b sm r" id="eRm" disabled>Excluir selecionados</button></div>
+  <button class="b sm" id="eCvT" title="Abre um e-mail com o convite para todos os que ainda não criaram conta">✉ Convidar quem falta</button><button class="b sm s" id="eMv" disabled>Mover selecionados…</button><button class="b sm r" id="eRm" disabled>Excluir selecionados</button></div>
   <div class="wrap"><table class="et"><thead><tr><th><input type="checkbox" id="eAll"></th><th>Nome</th><th>E-mail</th><th>Turma</th><th>Situação</th><th></th></tr></thead><tbody>
-  ${lista.map((x,i)=>`<tr class="${x.ativo?'':'off'}"><td><input type="checkbox" class="ec" data-e="${esc(x.email)}"></td><td>${esc(x.nome||'—')}</td><td>${esc(x.email)}</td><td>${esc(x.turma||'—')}</td><td>${x.ativo?(x.conta?'<span class="tg o">conta criada</span>':'<span class="tg w">aguardando cadastro</span>'):'<span class="tg x">bloqueado</span>'}</td><td style="white-space:nowrap"><button class="b sm s" data-ed="${i}">Editar</button> <button class="b sm r" data-rm="${i}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6" class="m">Nenhum estudante aqui. Use “Cadastro em massa”.</td></tr>'}
+  ${lista.map((x,i)=>`<tr class="${x.ativo?'':'off'}"><td><input type="checkbox" class="ec" data-e="${esc(x.email)}"></td><td>${esc(x.nome||'—')}</td><td>${esc(x.email)}</td><td>${esc(x.turma||'—')}</td><td>${x.ativo?(x.conta?'<span class="tg o">conta criada</span>':'<span class="tg w">aguardando cadastro</span>'):'<span class="tg x">bloqueado</span>'}</td><td style="white-space:nowrap">${x.ativo&&!x.conta?`<button class="b sm" data-cv="${i}" title="Abre o e-mail com o convite pronto">✉ Convidar</button> `:''}<button class="b sm s" data-ed="${i}">Editar</button> <button class="b sm r" data-rm="${i}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6" class="m">Nenhum estudante aqui. Use “Cadastro em massa”.</td></tr>'}
   </tbody></table></div>
   <p class="m">“Aguardando cadastro”: o estudante ainda não criou a conta. Ele abre o app, toca em <b>Criar conta</b> com este mesmo e-mail e confirma pelo link recebido.</p></div></div>`;
  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TSEL=b.dataset.t;desenhaEs()});
@@ -123,6 +123,8 @@ function desenhaEs(){
  box.querySelector('#eMv').onclick=async()=>{const t=prompt('Mover para qual turma? (digite o nome; deixe vazio para tirar da turma)\n\nTurmas: '+TU.map(x=>x.nome).join(', '));if(t===null)return;try{await rpc('bq_estudantes_mover',{p_emails:sel(),p_turma:t});estudantes()}catch(e){alert(e.message)}};
  box.querySelector('#eRm').onclick=async()=>{const s=sel();if(!confirm('Excluir o acesso de '+s.length+' estudante(s)? As contas deles continuam existindo, mas sem acesso. Não dá para desfazer em lote.'))return;try{for(const e of s)await rpc('bq_estudante_remover',{p_email:e});estudantes()}catch(e){alert(e.message)}};
  box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>editar(lista[b.dataset.ed]));
+ box.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>enviaConvite([lista[b.dataset.cv]]));
+ box.querySelector('#eCvT').onclick=()=>{const f=lista.filter(x=>x.ativo&&!x.conta);if(!f.length)return alert('Todos desta lista já criaram a conta. 👍');enviaConvite(f)};
  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const x=lista[b.dataset.rm];if(!confirm('Excluir o acesso de '+(x.nome||x.email)+'? A conta continua existindo, mas sem acesso.'))return;try{await rpc('bq_estudante_remover',{p_email:x.email});estudantes()}catch(e){alert(e.message)}})}
 
 function editar(x){
@@ -158,6 +160,16 @@ function massa(){
   try{const res=await rpc('bq_estudantes_importar',{p_turma:t,p_itens:r.itens});
    m.querySelector('.fcb').innerHTML=`<h2>✅ Cadastro concluído</h2><div class="m" style="font-size:14px;opacity:1"><b>${res.novos}</b> novo(s) · <b>${res.atualizados}</b> atualizado(s)${res.ignorados?` · <b>${res.ignorados}</b> ignorado(s) (${esc((res.ruins||[]).join(', '))})`:''}<br><br>Agora cada estudante precisa abrir o app, tocar em <b>Criar conta</b> com o e-mail cadastrado e confirmar pelo link. Use <b>📋 Copiar convite</b> para mandar as instruções por WhatsApp.</div><button class="bt" id="mF">Fechar</button>`;
    m.querySelector('#mF').onclick=()=>{m.remove();TSEL=t;estudantes()}}catch(er){e.target.disabled=false;m.querySelector('#mP').textContent='Erro: '+er.message}}}
+function enviaConvite(L){
+ const um=L.length===1,nome=um&&L[0].nome?String(L[0].nome).split(' ')[0]:'';
+ const su='Banco de Questões de Matemática — seu acesso';
+ const bd=(nome?'Olá, '+nome+'!':'Olá!')+'\n\nVocê foi cadastrado(a) no Banco de Questões de Matemática.\n\n1) Abra o link: '+LINK+'\n2) Toque em "Criar conta" e use o SEU e-mail (este mesmo que recebeu esta mensagem) e crie uma senha.\n3) Confirme pelo link que chegar no seu e-mail (veja também a caixa de spam).\n4) Entre com e-mail e senha. Dica: no navegador, use "Instalar aplicativo" para ter o ícone na tela inicial.\n\nQualquer dúvida, me procure.\nProf. Lívio';
+ const em=L.map(x=>x.email).join(',');
+ const mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
+ const q='su='+encodeURIComponent(su)+'&body='+encodeURIComponent(bd);
+ const u=mob?'mailto:'+(um?em:'')+'?'+q+(um?'':'&bcc='+encodeURIComponent(em)):'https://mail.google.com/mail/?view=cm&fs=1&'+(um?'to='+encodeURIComponent(em):'bcc='+encodeURIComponent(em))+'&'+q;
+ if(mob)location.href=u;else window.open(u,'_blank','noopener');
+}
 async function convite(){
  const t='Olá! Você foi cadastrado(a) no Banco de Questões de Matemática.\n\n1) Abra o link: '+LINK+'\n2) Toque em "Criar conta" e use o SEU e-mail (o mesmo que informou ao professor) e crie uma senha.\n3) Confirme pelo link que chegar no seu e-mail.\n4) Entre com e-mail e senha. Dica: no navegador, use "Instalar aplicativo" para ter o ícone na tela inicial.';
  try{await navigator.clipboard.writeText(t);alert('Convite copiado! Cole no WhatsApp ou onde preferir.')}catch(e){prompt('Copie o convite:',t)}}
