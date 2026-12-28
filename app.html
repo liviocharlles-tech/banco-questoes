@@ -54,7 +54,7 @@ select,input[type=text],input[type=password],textarea{border-radius:10px;padding
 select:focus,input:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px}
 header.top{height:var(--hh);gap:18px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2f5bea,#6f8cff);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;box-shadow:0 4px 12px rgba(47,91,234,.35)}
+.logo{width:38px;height:38px;border-radius:12px;background:none;overflow:hidden;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;box-shadow:0 4px 12px rgba(47,91,234,.35)}
 .tabs{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:14px;border:1px solid var(--line)}
 .tab{border:0;background:transparent;padding:8px 18px;border-radius:10px;font-weight:600;color:var(--mut);font-size:14px}
 .tab:hover:not(:disabled){background:var(--card);color:var(--ink)}
@@ -76,8 +76,8 @@ aside{border-radius:0}
 
 .tools #bExp{margin-left:auto}.tools{row-gap:8px}
 .chip.b-cur{background:#fff3d6;color:#8a5a00;border-color:#f3d28a;font-weight:600}@media(prefers-color-scheme:dark){.chip.b-cur{background:#3a2d10;color:#ffd27a;border-color:#6b5320}}
-</style><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b5fb0"><script>(function(){var V='20261228n';fetch('d/versao.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===V)return;if(sessionStorage.getItem('bq_upd')===j.v)return;sessionStorage.setItem('bq_upd',j.v);return Promise.all((j.files||[]).concat([location.pathname]).map(function(f){return fetch(f,{cache:'reload'}).catch(function(){})})).then(function(){location.reload()})}).catch(function(){})})()</script></head><body>
-<header class="top"><div class="brand"><span class="logo">∑</span><h1>Banco de Questões<small>Matemática · Escola Paroquial Nossa Senhora de Fátima</small></h1></div>
+</style><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b5fb0"><script>(function(){var V='20261228o';fetch('d/versao.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===V)return;if(sessionStorage.getItem('bq_upd')===j.v)return;sessionStorage.setItem('bq_upd',j.v);return Promise.all((j.files||[]).concat([location.pathname]).map(function(f){return fetch(f,{cache:'reload'}).catch(function(){})})).then(function(){location.reload()})}).catch(function(){})})()</script></head><body>
+<header class="top"><div class="brand"><span class="logo"><img src="icon-192.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></span><h1>Banco de Questões<small>Matemática · Escola Paroquial Nossa Senhora de Fátima</small></h1></div>
 <nav class="tabs" id="tabs"><button class="tab on" data-tab="fichas">Fichas e avaliações</button><button class="tab" data-tab="plan">Planejamento</button><button class="tab" data-tab="aulas">Montar aulas</button></nav>
 <span class="sp"></span>
 <details class="menu" id="mn"><summary>⋯</summary><div class="pop"><button id="bAll">Selecionar todas as filtradas</button><button id="bBk">Backup (salvar)</button><button id="bRs">Restaurar backup</button><button id="bqSair" onclick="BQAUTH.logout()">Sair</button></div></details><input type="file" id="fRs" accept=".json" hidden></header>
