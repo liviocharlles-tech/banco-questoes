@@ -198,6 +198,8 @@ function formatQuestion(doc,nodes,num,colTw,size=20,hl=false,semResp=false,gab='
  // quebras de página e parágrafos vazios
  for(const br of [...ks.flatMap(k=>[...k.getElementsByTagNameNS(W,'br')])])if(/page|column/.test(br.getAttributeNS(W,'type')||''))br.parentNode.removeChild(br);
  let out=[];for(const k of ks){if(k.localName==='p'){const parts=splitInline(doc,k);out.push(...parts)}else out.push(k)}
+ // parágrafo que começa em A) e traz B) (e outras) na mesma linha: um parágrafo por alternativa
+ out=out.flatMap((k,i)=>k.localName==='p'&&i>0&&/^\s*\(?[Aa]\s*\)/.test(txt(k))&&/[^A-Za-zÀ-ú]\(?[Bb]\s*\)/.test(txt(k))?splitTexto(doc,k):[k]);
  out=out.filter(k=>!(k.localName==='p'&&isEmptyP(k)));
  if(!out.length)return[];
  if(out[0].localName!=='p'){const p=doc.createElementNS(W,'w:p');out.unshift(p)}
