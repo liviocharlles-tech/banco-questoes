@@ -12,6 +12,8 @@ window.difChip=id=>D[id]?`<span class="chip" style="background:${CL[D[id]]}1f;co
 window.difSel=id=>`<label>Dificuldade: <select id="pvD"><option value="">—</option>${[1,2,3].map(n=>`<option value="${n}"${D[id]===n?' selected':''}>${EM[n]} ${NM[n]}</option>`).join('')}</select></label>`;
 window.difBind=id=>{const s=$('#pvD');if(s)s.onchange=e=>{const v=+e.target.value;if(v)D[id]=v;else delete D[id];save();if(window.render)render()}};
 window.difExport=()=>D;
+window.difAuto=(id,v,obs)=>{v=parseInt(v);if(!(v>=1&&v<=3))return obs||'';if(!D[id]){D[id]=v;save();return obs||''}
+ if(D[id]!==v)return((obs||'')+(obs?' ':'')+'A IA estima dificuldade '+NM[v]+' (a atual é '+NM[D[id]]+').').trim();return obs||''};
 /* filtro na barra lateral */
 function mkFilter(){const fo=$('#fo');if(!fo||$('#fd'))return;const s=document.createElement('select');s.id='fd';s.innerHTML='<option value="">Todas as dificuldades</option><option value="1">🟢 Fácil</option><option value="2">🟡 Média</option><option value="3">🔴 Difícil</option><option value="0">Sem classificação</option>';
  s.style.marginLeft='6px';fo.insertAdjacentElement('afterend',s);s.onchange=()=>{FD=s.value;if(window.render)render(true)}}

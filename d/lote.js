@@ -60,10 +60,11 @@ async function call(key,model,content){
 async function one(x,key,model){
  const q=await getQ(x);const{text,imgs}=htmlToText(q.h);const content=[];
  imgs.slice(0,6).forEach((u,i)=>{const m=/^data:(image\/[\w+]+);base64,(.+)$/.exec(u||'');if(m){content.push({type:'text',text:'Imagem '+(i+1)+':'});content.push({type:'image',source:{type:'base64',media_type:m[1],data:m[2]}})}});
- content.push({type:'text',text:'Questão do banco (fórmulas em $LaTeX$; "[imagem N]" refere-se à imagem N enviada acima):\n\n'+text+'\n\nResolva com rigor, conferindo as contas. Indique a alternativa correta. Se o enunciado estiver incompleto, ilegível ou sem a figura necessária, use gabarito "" e explique em obs. Responda SOMENTE com JSON: {"gabarito":"A|B|C|D|E","solucao":"resolução concisa, no máximo 120 palavras, para aluno do ensino médio, em português; fórmulas em $LaTeX$ (barras invertidas duplicadas no JSON); para dinheiro use R\\\\$","confianca":"alta|media|baixa","obs":"problemas no enunciado/alternativas (ou vazio)"}'});
+ content.push({type:'text',text:'Questão do banco (fórmulas em $LaTeX$; "[imagem N]" refere-se à imagem N enviada acima):\n\n'+text+'\n\nResolva com rigor, conferindo as contas. Indique a alternativa correta. Se o enunciado estiver incompleto, ilegível ou sem a figura necessária, use gabarito "" e explique em obs. Responda SOMENTE com JSON: {"gabarito":"A|B|C|D|E","solucao":"resolução concisa, no máximo 120 palavras, para aluno do ensino médio, em português; fórmulas em $LaTeX$ (barras invertidas duplicadas no JSON); para dinheiro use R\\\\$","confianca":"alta|media|baixa","dificuldade":"1 (fácil: aplicação direta) | 2 (média: duas ou três etapas) | 3 (difícil: raciocínio elaborado ou muitas etapas), pensando em aluno do ensino médio","obs":"problemas no enunciado/alternativas (ou vazio)"}'});
  const{text:t,u}=await call(key,model,content);const j=window.IAapi.parseJ(t);
  const g=/^[A-E]$/i.test(j.gabarito||'')?j.gabarito.toUpperCase():'';const conf=String(j.confianca||'').toLowerCase();
  SOL[x.id]={t:String(j.solucao||'').trim(),g,ai:true,conf:j.confianca||'',obs:j.obs||'',lote:true};
+ if(window.difAuto)SOL[x.id].obs=window.difAuto(x.id,j.dificuldade,SOL[x.id].obs);
  if(g&&conf!=='baixa'&&!gabOf(x)){GAB[x.id]=g;PROV[x.id]=g}
  return{u,g,conf}}
 
