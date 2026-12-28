@@ -175,9 +175,9 @@ function enxuga(){const t=document.querySelector('#pFichas .tools');if(!t)return
  const ia=document.getElementById('bIA');if(ia&&!ia._r){ia._r=1;[...ia.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim())n.textContent='Adicionar questões'})}}
 function proxies(){const M=document.getElementById('iaM');if(!M)return;const w=M.querySelector('.opt.wide');if(!w)return;let box=M.querySelector('#iaTools');if(box)box.remove();
  const mv=[...document.querySelectorAll('#pFichas .tools button.mvd')];if(!mv.length)return;
- box=document.createElement('div');box.id='iaTools';box.innerHTML='<h4>Outras ferramentas do banco</h4>';
+ box=document.createElement('details');box.id='iaTools';box.innerHTML='<summary class="hint" style="cursor:pointer">Ferramentas avançadas do banco</summary><div style="margin-top:8px"></div>';
  mv.forEach(b=>{const x=document.createElement('button');x.type='button';x.textContent=(b.textContent||b.title||'').trim();x.disabled=b.disabled;if(b.disabled)x.title='Disponível quando houver questões selecionadas';
-  x.onclick=()=>{const c=M.querySelector('#iaClose');if(c)c.click();setTimeout(()=>b.click(),50)};box.appendChild(x)});
+  x.onclick=()=>{const c=M.querySelector('#iaClose');if(c)c.click();setTimeout(()=>b.click(),50)};box.lastChild.appendChild(x)});
  w.appendChild(box)}
 function ligaIA(){if(window.openIA&&!window.openIA._w){const o=window.openIA;const f=function(){const r=o.apply(this,arguments);try{enxuga();proxies()}catch(e){}return r};f._w=1;window.openIA=f}}
 function menuBtn(){enxuga();ligaIA();botaoCriar();const b=document.getElementById('bqFichas');if(b&&!b._a){b._a=1;b.onclick=window.bqIrAtividades}}
