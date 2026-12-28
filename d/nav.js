@@ -41,7 +41,12 @@ hd.insertBefore(vb,hd.firstChild);
 /* Sair (vermelho, sempre visível) */
 const old=$('#bqSair');if(old)old.remove();
 const sb=document.createElement('button');sb.id='bqSair2';sb.type='button';sb.title='Sair do banco';sb.innerHTML=OUT+'<span>Sair</span>';
-sb.onclick=()=>{if(confirm('Sair do Banco de Questões?'))BQAUTH.logout()};
+sb.onclick=()=>{if(document.getElementById('bqSairM'))return;
+ const st=document.createElement('style');st.id='bqSairCss';if(!document.getElementById('bqSairCss')){st.textContent='#bqSairM{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:16px;animation:bqFi .15s ease}#bqSairM .bx{background:var(--card,#fff);color:var(--ink,#17233c);border-radius:18px;max-width:380px;width:100%;padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center;animation:bqPop .2s ease}#bqSairM .ic{font-size:34px;line-height:1}#bqSairM h3{margin:10px 0 6px;font-size:19px}#bqSairM p{margin:0 0 16px;color:var(--mut,#667);font-size:14.5px;line-height:1.45}#bqSairM .ac{display:flex;gap:10px}#bqSairM .ac button{flex:1;padding:11px 10px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line,#d5dbe8);background:var(--bg,#f3f5f9);color:inherit}#bqSairM .ac .sa{background:#d64545;border-color:#d64545;color:#fff}@keyframes bqFi{from{opacity:0}}@keyframes bqPop{from{opacity:0;transform:translateY(10px) scale(.97)}}';document.head.appendChild(st)}
+ const m=document.createElement('div');m.id='bqSairM';m.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-labelledby="bqSairT"><div class="ic">👋</div><h3 id="bqSairT">Já vai embora?</h3><p>Você vai sair da sua conta neste aparelho. Para voltar, é só entrar de novo com seu e-mail e senha.</p><div class="ac"><button type="button" class="ct">Continuar aqui</button><button type="button" class="sa">Sair</button></div></div>';
+ const fecha=()=>{m.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')fecha()};
+ m.onclick=e=>{if(e.target===m)fecha()};m.querySelector('.ct').onclick=fecha;m.querySelector('.sa').onclick=()=>{fecha();BQAUTH.logout()};
+ document.addEventListener('keydown',kd);document.body.appendChild(m);m.querySelector('.ct').focus()};
 hd.appendChild(sb);
 
 function tabAtiva(){const t=$('#tabs .tab.on');return t?t.dataset.tab:'fichas'}

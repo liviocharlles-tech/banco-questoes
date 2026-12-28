@@ -13,9 +13,23 @@ button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:10px;backg
 .lk{display:block;margin:14px auto 0;background:none!important;color:#2f6fed;width:auto;padding:4px;font-weight:500;font-size:14px}
 #ok{margin-top:12px;font-size:14px;color:#1c8a4d}.hid{display:none}
 button:disabled{opacity:.6;cursor:wait}#msg{margin-top:12px;font-size:14px;color:#c0392b;min-height:18px}
+
+#bqInst{width:auto!important;margin:0!important}
+.bx{box-sizing:border-box}
+#mathbg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.bx{position:relative;z-index:1;animation:bxIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bxIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.lg{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.lg .lo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#2f6fed,#7b5cf0);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:700;box-shadow:0 6px 18px rgba(47,111,237,.45);animation:lgp 3.2s ease-in-out infinite}
+@keyframes lgp{50%{transform:translateY(-3px) rotate(-4deg);box-shadow:0 12px 24px rgba(47,111,237,.4)}}
+.lg h1{margin:0}.lg p{margin:2px 0 0}
+body{background:radial-gradient(1200px 700px at 15% 10%,#e7eeff,transparent 60%),radial-gradient(900px 600px at 90% 95%,#efe7ff,transparent 55%),#f3f5f9}
+@media (prefers-color-scheme:dark){body{background:radial-gradient(1200px 700px at 15% 10%,#16233f,transparent 60%),radial-gradient(900px 600px at 90% 95%,#241a3f,transparent 55%),#12161c}}
+@media (prefers-reduced-motion:reduce){.bx,.lg .lo{animation:none}}
 </style><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2b5fb0"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head><body>
+<canvas id="mathbg" aria-hidden="true"></canvas>
 <form class="bx" id="f" autocomplete="on">
-<h1>Banco de Questões</h1><p>Matemática · acesso restrito</p>
+<div class="lg"><div class="lo">∑</div><div><h1>Banco de Questões</h1><p>Matemática · acesso restrito</p></div></div>
 <label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
 <label for="se">Senha</label><div class="pw"><input id="se" type="password" autocomplete="current-password" required><button type="button" class="eye" data-for="se" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
 <button id="b" type="submit">Entrar</button><button type="button" class="lk" id="esq">Esqueci a senha</button><button type="button" class="lk" id="cri">Criar conta (professor ou estudante)</button><div id="msg" role="alert"></div><div id="ok" role="status"></div>
@@ -33,6 +47,18 @@ button:disabled{opacity:.6;cursor:wait}#msg{margin-top:12px;font-size:14px;color
 <label for="cs">Senha (mínimo 8 caracteres)</label><div class="pw"><input id="cs" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="eye" data-for="cs" title="Mostrar senha" aria-label="Mostrar senha">👁</button></div>
 <button id="b3" type="submit">Criar conta</button><button type="button" class="lk" id="vol">Voltar ao login</button><div id="msg3" role="alert" style="margin-top:12px;font-size:14px;color:#c0392b"></div><div id="ok3" role="status" style="margin-top:12px;font-size:14px;color:#1c8a4d"></div>
 </form>
+<script>
+(function(){var c=document.getElementById('mathbg');if(!c)return;var x=c.getContext('2d'),W,H,D=Math.min(window.devicePixelRatio||1,2),dark=matchMedia('(prefers-color-scheme:dark)').matches;
+var S=['∑','π','∫','√','∞','≠','≤','≥','Δ','θ','x²','sen','log','%','±','÷','×','f(x)','dx','∠','α','β','λ','n!','e','i','Ω','≈'],P=[];
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0)}
+function mk(r){var s=14+Math.random()*34;return{t:S[Math.floor(Math.random()*S.length)],x:Math.random()*W,y:r?Math.random()*H:H+40,s:s,v:.12+Math.random()*.4,a:.12+Math.random()*.2,r:(Math.random()-.5)*.5,w:(Math.random()-.5)*.0016,d:Math.random()*6.28,h:Math.random()<.5?215:262}}
+size();var n=Math.max(16,Math.min(46,Math.round(W*H/32000)));for(var i=0;i<n;i++)P.push(mk(true));
+addEventListener('resize',size);var red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(){x.clearRect(0,0,W,H);P.forEach(function(p,i){p.y-=p.v;p.r+=p.w;p.d+=.01;var px=p.x+Math.sin(p.d)*16;
+ if(p.y<-50)P[i]=mk(false);x.save();x.translate(px,p.y);x.rotate(p.r);x.globalAlpha=p.a*(dark?1.2:1);x.fillStyle='hsl('+p.h+',70%,'+(dark?'72%':'48%')+')';x.font='600 '+p.s+'px Georgia,"Times New Roman",serif';x.textAlign='center';x.fillText(p.t,0,0);x.restore()});
+ if(!red)requestAnimationFrame(draw)}
+draw();})();
+</script>
 <script src="d/auth.js?v=nc2"></script>
 <script>
 (function(){
