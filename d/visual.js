@@ -48,7 +48,8 @@ function rows(){
   if(!r.dataset.fv){r.dataset.fv=1;
    let x=null;try{x=byId(r.dataset.id)}catch(e){}
    const r1=r.querySelector('.r1');
-   if(x&&r1&&(x.f||x.o)){const f=document.createElement('span');f.className='fonte';f.textContent=String(x.f||x.o).replace(/\s+/g,' ').slice(0,46);f.title=String(x.f||'')+(x.o?' · '+x.o:'');r1.appendChild(f)}}
+   let escola=false;try{const ii=window.instOf?window.instOf(x):'';escola=/^(Escola|Outras fontes)/i.test(ii)}catch(e){}
+   if(x&&r1&&(x.f||x.o)&&!escola){const f=document.createElement('span');f.className='fonte';f.textContent=String(x.f||x.o).replace(/\s+/g,' ').slice(0,46);f.title=String(x.f||'')+(x.o?' · '+x.o:'');r1.appendChild(f)}}
   r.querySelectorAll('.chip.b-g').forEach(c=>{const t=c.textContent;if(/^Gab\./.test(t)){c.classList.toggle('gcf',/conferir/.test(t));c.classList.toggle('gok',!/conferir/.test(t))}})});
 }
 /* barra fixa de seleção (celular) */
