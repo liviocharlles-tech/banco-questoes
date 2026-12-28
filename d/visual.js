@@ -50,6 +50,8 @@ function rows(){
    const r1=r.querySelector('.r1');
    let escola=false;try{const ii=window.instOf?window.instOf(x):'';escola=/^(Escola|Outras fontes)/i.test(ii)}catch(e){}
    if(x&&r1&&(x.f||x.o)&&!escola){const f=document.createElement('span');f.className='fonte';f.textContent=String(x.f||x.o).replace(/\s+/g,' ').slice(0,46);f.title=String(x.f||'')+(x.o?' · '+x.o:'');r1.appendChild(f)}}
+  {let x2=null,esc2=false;try{x2=byId(r.dataset.id);esc2=/^(Escola|Outras fontes)/i.test(window.instOf(x2))}catch(e){}
+   r.querySelectorAll('.chip.b-cur').forEach(c=>{if(esc2){c.remove();return}if(!c.dataset.n){c.dataset.n=1;c.title=c.textContent.replace('🆕','').trim();c.textContent='🆕 NOVA'}})}
   r.querySelectorAll('.chip.b-g').forEach(c=>{const t=c.textContent;if(/^Gab\./.test(t)){c.classList.toggle('gcf',/conferir/.test(t));c.classList.toggle('gok',!/conferir/.test(t))}})});
 }
 /* barra fixa de seleção (celular) */
