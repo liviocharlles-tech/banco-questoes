@@ -176,22 +176,21 @@ const css=`#iaM{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;
 #iaM textarea{width:100%;min-height:70px}#iaM .cand{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}#iaM .cand.dup{border-color:var(--warn)}
 #iaM .warn{color:var(--warn);font-size:13px}#iaM .hint{color:var(--mut);font-size:13px}#iaM img{max-width:100%;max-height:260px}#iaM #iaLog,#iaM #iaDirLog{font-size:13.5px;color:var(--mut);white-space:pre-wrap}
 #iaM details.cfg{margin-top:10px;font-size:13.5px}#iaM details.cfg summary{cursor:pointer;color:var(--pri)}
-#iaM.rev .opt{display:none}#iaM.rev .bd{display:block}#iaM .tb{position:sticky;top:-14px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}#iaM .tb .fl button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;font-size:13px}#iaM .tb .fl button.on{background:var(--pri);border-color:var(--pri);color:#fff}#iaM h3.gp{margin:14px 0 8px;font-size:15px;color:var(--pri)}#iaM .cand .nn{font-weight:700;color:var(--mut)}#iaM .cand.off{opacity:.55}#iaM [hidden]{display:none!important}#iaM .bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;align-items:center}`;
+#iaM .bd.one{display:block}#iaM .bd.one .opt.wide{max-width:720px;margin:0 auto 14px}#iaM button.lk{background:none;border:0;color:var(--pri);padding:4px 0;cursor:pointer;font:inherit;text-decoration:underline}#iaM .chip{background:var(--priS,#eef2ff);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}#iaM.rev .opt{display:none}#iaM .tb{position:sticky;top:-14px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}#iaM .tb .fl button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;font-size:13px}#iaM .tb .fl button.on{background:var(--pri);border-color:var(--pri);color:#fff}#iaM h3.gp{margin:14px 0 8px;font-size:15px;color:var(--pri)}#iaM .cand .nn{font-weight:700;color:var(--mut)}#iaM .cand.off{opacity:.55}#iaM [hidden]{display:none!important}#iaM .bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;align-items:center}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-const M=document.createElement('div');M.id='iaM';M.innerHTML=`<div class="box"><div class="hd"><h2>Adicionar questões ao banco</h2><span id="cvSt" class="hint"></span><button id="iaClose">Fechar ✕</button></div>
-<div class="bd">
-<div class="opt"><h3>1. Com IA — arquivo Word, PDF ou foto</h3>
-<div class="hint">A IA lê o arquivo, separa as questões, completa para 5 alternativas e sugere o conteúdo. Você revisa antes de adicionar.</div>
-<div class="drop" id="iaDrop"><div class="ico">📄</div><div class="big">Clique aqui ou arraste os arquivos</div><div class="hint">.doc · .docx · .pdf · .png · .jpg (pode escolher vários)</div></div>
-<div class="iar"><label class="hint">Páginas do PDF (opcional) <input type="text" id="iaPg" size="12" placeholder="ex.: 3-12"></label><button id="iaGo2" type="button">Analisar de novo</button></div>
+const M=document.createElement('div');M.id='iaM';M.innerHTML=`<div class="box"><div class="hd"><h2>Adicionar questões</h2><button id="iaClose">Fechar ✕</button></div>
+<div class="bd one">
+<div class="opt wide">
+<div class="drop" id="iaDrop"><div class="ico">📄</div><div class="big">Arraste aqui ou clique para escolher</div><div class="hint">Word, PDF ou foto — pode escolher vários. Se tiver o gabarito em PDF, escolha junto.</div></div>
 <input type="file" id="iaFile" accept=".doc,.docx,.pdf,.png,.jpg,.jpeg,.webp" multiple hidden>
-<details class="cfg" id="iaCfg"><summary>Chave da IA e modelo</summary><div class="iar"><input type="password" id="iaKey" placeholder="Chave de API (sk-ant-…)" size="34"><input type="text" id="iaModel" value="claude-sonnet-5-5" size="20"><label><input type="checkbox" id="iaSaveKey" checked> lembrar neste navegador</label></div>
-<div class="iar"><button class="p" id="iaGo">Analisar os arquivos escolhidos</button></div></details>
-<div id="iaLog" style="margin-top:8px"></div></div>
-<div class="opt"><h3>2. Importar uma pasta inteira (sem IA)</h3>
-<div class="hint">Lê todos os .docx da pasta (ex.: PAROQUIAL), ignora repetidas e mantém equações e imagens. Arquivos .doc antigos são convertidos sozinhos se o conversor estiver ligado (LigarConversor.bat).</div>
-<div class="iar"><button id="iaDirBtn">📁 Escolher pasta…</button></div><input type="file" id="iaDir" webkitdirectory multiple hidden><button id="iaDirGo" hidden>Importar pasta</button><div id="iaDirLog"></div></div>
-<div id="iaRes" style="grid-column:1/-1"></div>
+<div id="iaSel" hidden><div id="iaChips" class="iar"></div>
+<div class="iar" id="iaPgRow"><label class="hint">Só algumas páginas do PDF? <input type="text" id="iaPg" size="12" placeholder="ex.: 26-31"></label><span class="hint">(vazio = o app procura a Matemática sozinho)</span></div>
+<div class="iar"><button class="p" id="iaGo">Analisar</button><button id="iaClr" type="button">Limpar</button></div></div>
+<div id="iaLog" style="margin-top:8px"></div>
+<div class="iar" style="margin-top:10px"><button id="iaDirBtn" class="lk">📁 Importar uma pasta inteira de Word (sem IA)</button></div><input type="file" id="iaDir" webkitdirectory multiple hidden><button id="iaDirGo" hidden>Importar pasta</button><div id="iaDirLog"></div>
+<details class="cfg" id="iaCfg"><summary>⚙️ IA: chave e modelo</summary><div class="iar"><input type="password" id="iaKey" placeholder="Chave de API (sk-ant-…)" size="34"><input type="text" id="iaModel" value="claude-sonnet-5-5" size="20"><label><input type="checkbox" id="iaSaveKey" checked> lembrar neste navegador</label></div><div class="iar"><span id="cvSt" class="hint"></span></div></details>
+</div>
+<div id="iaRes"></div>
 </div><div class="bar" id="iaAddRow" hidden><button class="p" id="iaAdd">Adicionar selecionadas ao banco</button><span id="iaAddInfo" class="hint"></span></div></div>`;
 document.body.appendChild(M);
 const $=s=>M.querySelector(s);let CANDS=[],TPL=null,PDFJS=null;
@@ -282,14 +281,14 @@ function toolbar(){const tb=document.createElement('div');tb.className='tb';tb.i
  return tb}
 
 $('#iaGo').onclick=async()=>{const key=$('#iaKey').value.trim(),model=$('#iaModel').value.trim();let files=[...$('#iaFile').files];const gabF=files.filter(f=>/gabarito/i.test(f.name)&&/\.pdf$/i.test(f.name));files=files.filter(f=>!gabF.includes(f));
- if(!key){$('#iaCfg').open=true;log('Informe a chave de API abaixo e clique em “Analisar os arquivos escolhidos”.');return}if(!files.length){log(gabF.length?'Escolha também o arquivo da prova (o gabarito sozinho não traz questões).':'Escolha ao menos um arquivo.');return}
+ if(!key){$('#iaCfg').open=true;log('Informe a chave de API em “IA: chave e modelo” (abaixo) e clique em Analisar.');return}if(!files.length){log(gabF.length?'Escolha também o arquivo da prova (o gabarito sozinho não traz questões).':'Escolha ao menos um arquivo.');return}
  try{if(key)localStorage.setItem('bq_key',key);localStorage.setItem('bq_model',model)}catch(e){}
  CANDS=[];DI={pag:0,av:[]};$('#iaRes').innerHTML='';$('#iaGo').disabled=true;
  try{for(const f of files){const ext=f.name.split('.').pop().toLowerCase();
    if(ext==='docx')CANDS.push(...await fromDocx(key,model,f));
    else if(ext==='pdf'){const{pages,total}=await pdfPages(f,24);if(total>pages.length&&pages.length>=24)log('O PDF tem '+total+' páginas; leio '+pages.length+' por vez (use “Páginas do PDF” para escolher outras).');CANDS.push(...await fromImages(key,model,pages,f.name))}
    else if(/^(png|jpe?g|webp)$/.test(ext))CANDS.push(...await fromImages(key,model,[await imgCanvas(f)],f.name));
-   else if(ext==='doc'){if(await convOn()){try{CANDS.push(...await fromDocx(key,model,await convDoc(f)))}catch(e){log(f.name+': erro na conversão — '+e.message)}}else log(f.name+': .doc antigo — rode InstalarConversor.bat (uma vez) e analise de novo.')}
+   else if(ext==='doc'){if(await convOn()){try{CANDS.push(...await fromDocx(key,model,await convDoc(f)))}catch(e){log(f.name+': erro na conversão — '+e.message)}}else log(f.name+': .doc antigo — rode InstalarConversor.bat (uma vez) e analise de novo. (Dica: salvar o arquivo como .docx também resolve.)')}
    else log(f.name+': formato não suportado.')}
   let GO={};for(const f of gabF){try{Object.assign(GO,await lerGabarito(f))}catch(e){}}let nGO=0;if(Object.keys(GO).length)CANDS.forEach(c=>{if(c.num&&GO[c.num]){c.gab=GO[c.num];nGO++}});
   markDups();renderCands();log(CANDS.length?'Análise concluída: '+CANDS.length+' questão(ões). Revise e adicione.'+(gabF.length?(nGO?' Gabarito oficial aplicado a '+nGO+' questão(ões).':' (não consegui casar o gabarito oficial com as questões)'):'')+(DG.inc?' ('+DG.inc+' com alternativas incompletas, desmarcadas)':''):'Nenhuma questão encontrada. Blocos lidos no arquivo: '+DG.b+' · descartados por texto muito curto: '+DG.curto+' · por não parecerem de Matemática: '+DG.nm+'. '+(DI.pag?' Páginas enviadas à IA: '+DI.pag+'.'+(DI.av.length?' A IA disse: '+DI.av.join(' | '):' A IA não encontrou questões nelas — se a questão está em outras páginas, informe o intervalo em “Páginas do PDF” e clique em “Analisar de novo”.'):' Se o arquivo tem questões, me avise o nome dele para eu ajustar a leitura.'))}catch(e){log('Erro: '+e.message)}finally{$('#iaGo').disabled=false}};
@@ -353,8 +352,13 @@ M.querySelector('#iaDirGo').onclick=async()=>{const all=[...M.querySelector('#ia
  L.textContent=`Concluído: ${window.__nmSkip||0} questões de outras disciplinas ignoradas · ${st.files} arquivos .docx lidos · ${st.added} questões novas adicionadas · ${st.dup} repetidas ignoradas · ${st.incompletas} sem 5 alternativas (use “Adicionar com IA” para completá-las)`+(convOk?` · ${convOk} arquivos .doc convertidos automaticamente`:'')+(convErr?` · ${convErr} .doc não puderam ser convertidos`:'')+(semConv?` · ${docs} arquivos .doc não lidos: rode InstalarConversor.bat (uma vez) e escolha a pasta de novo`:'')+(st.erros?` · ${st.erros} arquivos com erro`:'');
  M.querySelector('#iaDirGo').disabled=false;if(window.refreshBank)window.refreshBank()};
 /* ---------- atalhos de uso: clicar/arrastar para analisar ---------- */
-$('#iaDrop').onclick=()=>$('#iaFile').click();$('#iaGo2').onclick=()=>{if(!$('#iaFile').files.length){$('#iaFile').click();return}$('#iaGo').click()};
-$('#iaFile').onchange=()=>{if($('#iaFile').files.length)$('#iaGo').click()};
+$('#iaDrop').onclick=()=>$('#iaFile').click();
+function showSel(){const fs=[...$('#iaFile').files];const box=$('#iaSel');if(!fs.length){box.hidden=true;return}
+ $('#iaChips').innerHTML=fs.map(f=>`<span class="chip">${/gabarito/i.test(f.name)&&/\.pdf$/i.test(f.name)?'✅ gabarito: ':'📄 '}${esc(f.name.length>38?f.name.slice(0,35)+'…':f.name)}</span>`).join('');
+ $('#iaPgRow').hidden=!fs.some(f=>/\.pdf$/i.test(f.name)&&!/gabarito/i.test(f.name));
+ const n=fs.filter(f=>!(/gabarito/i.test(f.name)&&/\.pdf$/i.test(f.name))).length;$('#iaGo').textContent='Analisar '+(n===1?'o arquivo':n+' arquivos');box.hidden=false;log('')}
+$('#iaClr').onclick=()=>{$('#iaFile').value='';$('#iaPg').value='';showSel();log('')};
+$('#iaFile').onchange=showSel;
 const dz=$('#iaDrop');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,()=>dz.classList.remove('over')));
 function takeFiles(fl){const dt=new DataTransfer();[...fl].forEach(f=>dt.items.add(f));$('#iaFile').files=dt.files;$('#iaFile').onchange()}
 dz.addEventListener('drop',e=>{e.preventDefault();takeFiles(e.dataTransfer.files)});
@@ -364,6 +368,5 @@ $('#iaDirBtn').onclick=()=>$('#iaDir').click();
 $('#iaDir').onchange=()=>{if($('#iaDir').files.length)$('#iaDirGo').click()};
 M.addEventListener('mousedown',e=>{if(e.target===M)M.style.display='none'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M.style.display==='block')M.style.display='none'});
-if(!$('#iaKey').value)$('#iaCfg').open=true;
 window.IAapi={callAI,parseJ,fromImages,buildAiMini,dbPutMany,addToIndex,richHtml,aiText};
 })();
