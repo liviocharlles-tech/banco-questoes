@@ -137,7 +137,7 @@ $('#esq').onclick=async()=>{const em=$('#em').value.trim();$('#msg').textContent
   catch(e){$('#msg2').textContent=e.message;b.disabled=false}})})();
 try{const e=localStorage.getItem('bq_email');if(e)$('#em').value=e}catch(x){}
 async function irPara(){try{const e=await BQAUTH.eu();if(!e){$('#msg').textContent='Seu e-mail ainda não foi liberado pela escola. Peça ao administrador.';try{localStorage.removeItem('bq_sess')}catch(x){}$('#b').disabled=false;return false}
- location.replace(e.papel==='aluno'?'aluno.html':'app.html')}catch(x){location.replace('app.html')}return true}
+ if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r));if(window.__bqAbWait)await window.__bqAbWait();location.replace(e.papel==='aluno'?'aluno.html':'app.html')}catch(x){location.replace('app.html')}return true}
 if(BQAUTH.logged()&&BQAUTH.session()&&!/type=recovery/.test(location.hash)){irPara()}
 $('#f').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('#b');b.disabled=true;$('#msg').textContent='';
  try{await BQAUTH.login($('#em').value.trim(),$('#se').value);try{localStorage.setItem('bq_email',$('#em').value.trim())}catch(x){}await irPara()}
@@ -149,4 +149,4 @@ $('#f3').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('#b3
   $('#ok3').textContent='Conta criada. Confirme o e-mail pelo link que enviamos (veja também o spam) e depois entre.'}
  catch(e){$('#msg3').textContent=/already|registered/i.test(e.message)?'Esse e-mail já tem conta. Use "Esqueci a senha" se precisar.':e.message}b.disabled=false});
 })();
-</script><script src="d/instalar.js?v=1"></script><script src="d/abertura.js?v=5"></script></body></html>
+</script><script src="d/instalar.js?v=1"></script><script src="d/abertura.js?v=6"></script></body></html>
