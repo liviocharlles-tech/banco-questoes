@@ -28,6 +28,7 @@ const st=document.createElement('style');st.textContent=`
 .eg{display:grid;grid-template-columns:230px 1fr;gap:14px}@media(max-width:760px){.eg{grid-template-columns:1fr}}
 .tl button.tt{display:flex;width:100%;justify-content:space-between;text-align:left;padding:9px 12px;border:1px solid var(--line,#dde3ef);border-radius:10px;background:var(--card,#fff);color:var(--ink,#17233c);margin-bottom:6px;cursor:pointer;font:inherit}
 .tl button.tt.on{border-color:var(--pri,#2f5bea);background:rgba(47,91,234,.1);font-weight:700}
+.tl .tacts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#dde3ef)}.tl .tacts button{width:100%;margin:0;justify-content:center;white-space:nowrap}.tl .tacts .tn{grid-column:1/-1}
 .et{width:100%;border-collapse:collapse;font-size:14px}.et th,.et td{text-align:left;padding:8px;border-bottom:1px solid rgba(128,128,128,.25)}
 .et tr.off td{opacity:.55}.wrap{overflow-x:auto}
 @media(prefers-color-scheme:dark){.alert{background:#3a2d10;border-color:#6b5320;color:#ffd27a}.tg.w{background:#3a2d10;color:#ffd27a}.tg.o{background:#12341f;color:#8de0ae}.tg.x{background:#3b1818;color:#ff9c9c}}`;
@@ -101,8 +102,8 @@ function desenhaEs(){
   <button class="tt ${TSEL===''?'on':''}" data-t=""><span>Todas</span><span>${ES.length}</span></button>
   ${TU.map(t=>`<button class="tt ${k(t.nome)===k(TSEL)&&TSEL!==''?'on':''}" data-t="${esc(t.nome)}"><span>${esc(t.nome)}</span><span>${t.alunos}</span></button>`).join('')}
   ${semT?`<button class="tt ${TSEL==='__s'?'on':''}" data-t="__s"><span>Sem turma</span><span>${semT}</span></button>`:''}
-  <button class="b sm s" id="tNew" style="margin-top:4px">➕ Nova turma</button>
-  ${TSEL&&TSEL!=='__s'?`<div style="margin-top:8px"><button class="b sm s" id="tRen">✏️ Renomear turma</button> <button class="b sm r" id="tDel">🗑 Excluir turma</button></div>`:''}</div>
+  <div class="tacts"><button class="b sm tn" id="tNew">➕ Nova turma</button>
+  ${TSEL&&TSEL!=='__s'?`<button class="b sm s" id="tRen">✏️ Renomear</button><button class="b sm r" id="tDel">🗑 Excluir</button>`:''}</div></div>
  <div><div class="row"><h3 style="margin:0">${TSEL===''?'Todos os estudantes':TSEL==='__s'?'Sem turma':esc(TSEL)} <span class="m">(${lista.length})</span></h3><span class="sp"></span>
   <button class="b sm" id="eCvT" title="Abre um e-mail com o convite para todos os que ainda não criaram conta">✉ Convidar quem falta</button><button class="b sm s" id="eMv" disabled>Mover selecionados…</button><button class="b sm r" id="eRm" disabled>Excluir selecionados</button></div>
   <div class="wrap"><table class="et"><thead><tr><th><input type="checkbox" id="eAll"></th><th>Nome</th><th>E-mail</th><th>Turma</th><th>Situação</th><th></th></tr></thead><tbody>
