@@ -106,7 +106,7 @@ function G(t){var k=Math.max(.55,Math.min(1,W/900)),i,nar=W<600;x.save();x.lineC
  x.restore()}
 draw();})();
 </script>
-<script src="d/auth.js?v=nc5"></script>
+<script src="d/auth.js?v=nc6"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -141,7 +141,7 @@ $('#esq').onclick=async()=>{const em=$('#em').value.trim();$('#msg').textContent
   catch(e){$('#msg2').textContent=e.message;b.disabled=false}})})();
 try{const e=localStorage.getItem('bq_email');if(e)$('#em').value=e}catch(x){}
 async function irPara(){try{const e=await BQAUTH.eu();if(!e){$('#msg').textContent='Seu e-mail ainda não foi liberado pela escola. Peça ao administrador.';try{localStorage.removeItem('bq_sess')}catch(x){}$('#b').disabled=false;return false}
- if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r));if(window.__bqAbWait)await window.__bqAbWait();location.replace(e.papel==='aluno'?'aluno.html':'app.html')}catch(x){location.replace('app.html')}return true}
+ if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r));if(window.__bqAbWait)await window.__bqAbWait();location.replace((e.papel==='aluno'?'aluno.html':'app.html')+'?t='+Date.now())}catch(x){location.replace('app.html?t='+Date.now())}return true}
 if(BQAUTH.logged()&&BQAUTH.session()&&!/type=(recovery|invite|magiclink)/.test(location.hash)){irPara()}
 $('#f').addEventListener('submit',async ev=>{ev.preventDefault();const b=$('#b');b.disabled=true;$('#msg').textContent='';
  try{await BQAUTH.login($('#em').value.trim(),$('#se').value);try{localStorage.setItem('bq_email',$('#em').value.trim())}catch(x){}await irPara()}
