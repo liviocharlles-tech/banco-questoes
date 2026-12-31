@@ -13,4 +13,11 @@ window.bqAvisar=async function(tipo,fid,silencioso){
    else if(j.enviados>0)toast('✉ '+j.enviados+' estudante'+(j.enviados>1?'s':'')+' avisado'+(j.enviados>1?'s':'')+' por e-mail'+(j.falhas?' ('+j.falhas+' falha'+(j.falhas>1?'s':'')+')':'')+'.','#1e7a3c');
    else if(j.erro)toast('✉ Não consegui enviar o e-mail: '+(j.detalhe||j.erro),'#b3261e')}
   return j}catch(e){if(!silencioso)toast('✉ Não consegui enviar o aviso por e-mail.','#b3261e');return null}};
+window.bqConvidar=async function(emails){
+ try{const t=BQAUTH.token();if(!t)return {ok:false,erro:'sem_login'};
+  const r=await fetch(U+'/functions/v1/convidar',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({emails:emails})});
+  const j=await r.json().catch(()=>({ok:false,erro:'HTTP '+r.status}));
+  if(j.enviados>0)toast('✉ Convite enviado a '+j.enviados+' estudante'+(j.enviados>1?'s':'')+(j.falhas?' ('+j.falhas+' falha'+(j.falhas>1?'s':'')+')':'')+'.','#1e7a3c');
+  else if(j.ja&&!j.falhas)toast('Esses estudantes já criaram a conta. 👍','#1c2540');
+  return j}catch(e){return {ok:false,erro:'rede'}}};
 })();

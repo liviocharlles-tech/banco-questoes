@@ -105,11 +105,11 @@ function desenhaEs(){
   <div class="tacts"><button class="b sm tn" id="tNew">➕ Nova turma</button>
   ${TSEL&&TSEL!=='__s'?`<button class="b sm s" id="tRen">✏️ Renomear</button><button class="b sm r" id="tDel">🗑 Excluir</button>`:''}</div></div>
  <div><div class="row"><h3 style="margin:0">${TSEL===''?'Todos os estudantes':TSEL==='__s'?'Sem turma':esc(TSEL)} <span class="m">(${lista.length})</span></h3><span class="sp"></span>
-  <button class="b sm" id="eCvT" title="Abre um e-mail com o convite para todos os que ainda não criaram conta">✉ Convidar quem falta</button><button class="b sm s" id="eMv" disabled>Mover selecionados…</button><button class="b sm r" id="eRm" disabled>Excluir selecionados</button></div>
+  <button class="b sm" id="eCvT" title="Envia o convite por e-mail a todos que ainda não criaram conta">✉ Convidar quem falta</button><button class="b sm s" id="eMv" disabled>Mover selecionados…</button><button class="b sm r" id="eRm" disabled>Excluir selecionados</button></div>
   <div class="wrap"><table class="et"><thead><tr><th><input type="checkbox" id="eAll"></th><th>Nome</th><th>E-mail</th><th>Turma</th><th>Situação</th><th></th></tr></thead><tbody>
-  ${lista.map((x,i)=>`<tr class="${x.ativo?'':'off'}"><td><input type="checkbox" class="ec" data-e="${esc(x.email)}"></td><td>${esc(x.nome||'—')}</td><td>${esc(x.email)}</td><td>${esc(x.turma||'—')}</td><td>${x.ativo?(x.conta?'<span class="tg o">conta criada</span>':'<span class="tg w">aguardando cadastro</span>'):'<span class="tg x">bloqueado</span>'}</td><td style="white-space:nowrap">${x.ativo&&!x.conta?`<button class="b sm" data-cv="${i}" title="Abre o e-mail com o convite pronto">✉ Convidar</button> `:''}<button class="b sm s" data-ed="${i}">Editar</button> <button class="b sm r" data-rm="${i}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6" class="m">Nenhum estudante aqui. Use “Cadastro em massa”.</td></tr>'}
+  ${lista.map((x,i)=>`<tr class="${x.ativo?'':'off'}"><td><input type="checkbox" class="ec" data-e="${esc(x.email)}"></td><td>${esc(x.nome||'—')}</td><td>${esc(x.email)}</td><td>${esc(x.turma||'—')}</td><td>${x.ativo?(x.conta?'<span class="tg o">conta criada</span>':'<span class="tg w">aguardando cadastro</span>'):'<span class="tg x">bloqueado</span>'}</td><td style="white-space:nowrap">${x.ativo&&!x.conta?`<button class="b sm" data-cv="${i}" title="Envia ao estudante um e-mail com o link para criar a senha e entrar">✉ Convidar</button> `:''}<button class="b sm s" data-ed="${i}">Editar</button> <button class="b sm r" data-rm="${i}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6" class="m">Nenhum estudante aqui. Use “Cadastro em massa”.</td></tr>'}
   </tbody></table></div>
-  <p class="m">“Aguardando cadastro”: o estudante ainda não criou a conta. Ele abre o app, toca em <b>Criar conta</b> com este mesmo e-mail e confirma pelo link recebido.</p></div></div>`;
+  <p class="m">“Aguardando cadastro”: o estudante ainda não criou a conta. Toque em <b>✉ Convidar</b>: ele recebe um e-mail, toca no botão, escolhe uma senha e já entra no app.</p></div></div>`;
  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TSEL=b.dataset.t;desenhaEs()});
  box.querySelector('#eB').oninput=e=>{BUSCA=e.target.value;const p=e.target.selectionStart;desenhaEs();const n=document.getElementById('eB');n.focus();n.setSelectionRange(p,p)};
  box.querySelector('#eMass').onclick=massa;box.querySelector('#eOne').onclick=()=>editar(null);
@@ -124,8 +124,8 @@ function desenhaEs(){
  box.querySelector('#eMv').onclick=async()=>{const t=prompt('Mover para qual turma? (digite o nome; deixe vazio para tirar da turma)\n\nTurmas: '+TU.map(x=>x.nome).join(', '));if(t===null)return;try{await rpc('bq_estudantes_mover',{p_emails:sel(),p_turma:t});estudantes()}catch(e){alert(e.message)}};
  box.querySelector('#eRm').onclick=async()=>{const s=sel();if(!confirm('Excluir o acesso de '+s.length+' estudante(s)? As contas deles continuam existindo, mas sem acesso. Não dá para desfazer em lote.'))return;try{for(const e of s)await rpc('bq_estudante_remover',{p_email:e});estudantes()}catch(e){alert(e.message)}};
  box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>editar(lista[b.dataset.ed]));
- box.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>enviaConvite([lista[b.dataset.cv]]));
- box.querySelector('#eCvT').onclick=()=>{const f=lista.filter(x=>x.ativo&&!x.conta);if(!f.length)return alert('Todos desta lista já criaram a conta. 👍');enviaConvite(f)};
+ box.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>convidaAuto([lista[b.dataset.cv]],b));
+ box.querySelector('#eCvT').onclick=()=>{const f=lista.filter(x=>x.ativo&&!x.conta);if(!f.length)return alert('Todos desta lista já criaram a conta. 👍');convidaAuto(f,box.querySelector('#eCvT'))};
  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const x=lista[b.dataset.rm];if(!confirm('Excluir o acesso de '+(x.nome||x.email)+'? A conta continua existindo, mas sem acesso.'))return;try{await rpc('bq_estudante_remover',{p_email:x.email});estudantes()}catch(e){alert(e.message)}})}
 
 function editar(x){
@@ -161,6 +161,14 @@ function massa(){
   try{const res=await rpc('bq_estudantes_importar',{p_turma:t,p_itens:r.itens});
    m.querySelector('.fcb').innerHTML=`<h2>✅ Cadastro concluído</h2><div class="m" style="font-size:14px;opacity:1"><b>${res.novos}</b> novo(s) · <b>${res.atualizados}</b> atualizado(s)${res.ignorados?` · <b>${res.ignorados}</b> ignorado(s) (${esc((res.ruins||[]).join(', '))})`:''}<br><br>Agora cada estudante precisa abrir o app, tocar em <b>Criar conta</b> com o e-mail cadastrado e confirmar pelo link. Use <b>📋 Copiar convite</b> para mandar as instruções por WhatsApp.</div><button class="bt" id="mF">Fechar</button>`;
    m.querySelector('#mF').onclick=()=>{m.remove();TSEL=t;estudantes()}}catch(er){e.target.disabled=false;m.querySelector('#mP').textContent='Erro: '+er.message}}}
+async function convidaAuto(L,btn){
+ const t0=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Enviando…'}
+ let j=null;try{j=window.bqConvidar?await window.bqConvidar(L.map(x=>x.email)):null}catch(e){}
+ if(btn){btn.disabled=false;btn.textContent=t0}
+ if(j&&(j.enviados>0||(j.ja&&!j.falhas)))return;
+ if(j&&j.erro==='nao_configurado'&&!confirm('O envio automático ainda não está ativado. Abrir o e-mail pronto para você enviar?'))return;
+ if(j&&j.erro&&j.erro!=='nao_configurado'&&!confirm('Não consegui enviar automaticamente ('+(j.detalhe||j.erro)+'). Abrir o e-mail pronto para você enviar?'))return;
+ enviaConvite(L)}
 function enviaConvite(L){
  const um=L.length===1,nome=um&&L[0].nome?String(L[0].nome).split(' ')[0]:'';
  const su='Banco de Questões de Matemática — seu acesso';
