@@ -14,7 +14,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div style="display:flex;gap:8px"><button type="submit">Salvar</button><button type="button" class="s" id="x">Limpar</button></div></form><div id="msg"></div>
 <p style="font-size:13px;opacity:.8;margin:6px 0 0">Depois de liberar, a pessoa abre o app, toca em <b>Criar conta</b> com este mesmo e-mail e confirma pelo link recebido. Sem liberação aqui, a conta não acessa nada.</p></div>
 <div class="c"><h2>Pessoas liberadas</h2><div class="w"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Turma</th><th>Conta</th><th></th></tr></thead><tbody id="l"></tbody></table></div></div>
-</main><script src="d/auth.js?v=nc3"></script><script>
+</main><script src="d/auth.js?v=nc4"></script><script>
 (function(){const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 if(!BQAUTH.logged()){location.replace('index.html');return}
 const msg=(t,ok)=>{$('#msg').style.color=ok?'#1c8a4d':'#c0392b';$('#msg').textContent=t};let U=[];

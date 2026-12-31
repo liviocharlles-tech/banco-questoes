@@ -31,6 +31,6 @@ async function eu(){const a=await rpc('bq_eu',{});return a&&a[0]?a[0]:null}
 async function signup(email,senha,nome){
  const r=await fetch(URL+'/auth/v1/signup?redirect_to='+encodeURIComponent('https://liviocharlles-tech.github.io/banco-questoes/'),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:senha,data:{nome:nome||''}})});
  const j=await r.json();if(!r.ok)throw new Error(j.msg||j.error_description||j.message||'Falha ao criar a conta');return j}
-function logout(){put(null);location.replace('index.html')}
+function logout(){put(null);try{sessionStorage.removeItem('bq_vivo')}catch(e){}try{window.close()}catch(e){}setTimeout(function(){location.replace('index.html?saiu=1')},300)}
 window.BQAUTH={login,session,token,logged:()=>!!get(),email:()=>(get()||{}).email||'',getTextSync,getText,putFile,logout,rpc,eu,signup};
 })();
