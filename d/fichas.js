@@ -23,7 +23,7 @@ async function criar(){
  const m=modal(`<h2>📤 Criar ficha para estudantes</h2><div class="m">${ids.length} questão(ões) selecionada(s)${sem?` · <b>${sem} sem gabarito</b> (não contarão na nota)`:''}</div>
  <label>Título</label><input type="text" id="fcT" value="Ficha de Matemática — ${hoje}">
  <label>Instruções (opcional)</label><textarea id="fcI" rows="2" placeholder="Ex.: Resolva no caderno, marque a alternativa e envie a foto do cálculo."></textarea>
- <label>Quem recebe? Marque as turmas e/ou estudantes cadastrados</label>
+ <label>Quem recebe? Escolha a turma e depois os estudantes</label>
  <div id="fcL" class="m" style="max-height:190px;overflow:auto;border:1px solid #c5cddd;border-radius:8px;padding:8px">Carregando cadastrados…</div>
  <label style="margin-top:8px">Outros e-mails ou turmas (opcional, separados por vírgula)</label><input type="text" id="fcA" autocomplete="off" placeholder="ex.: 3º A, aluno@email.com">
  <label>Prazo (opcional)</label><input type="datetime-local" id="fcP">
@@ -33,15 +33,26 @@ async function criar(){
  m.querySelector('#fcX').onclick=()=>m.remove();
  (async()=>{const box=m.querySelector('#fcL');try{const L=await BQAUTH.rpc('bq_alunos_listar',{})||[];
   if(!L.length){box.innerHTML='Nenhum estudante cadastrado ainda. Libere-os em ⋯ → 👥 Usuários e permissões, ou digite abaixo.';return}
-  const T={};L.forEach(a=>{const t=(a.turma||'').trim();if(t)(T[t]=T[t]||[]).push(a)});
-  box.innerHTML='<b>Turmas</b>'+(Object.keys(T).length?Object.keys(T).sort().map(t=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" class="fcT" value="${esc(t)}"> ${esc(t)} <span class="m">(${T[t].length} estudante${T[t].length>1?'s':''})</span></label>`).join(''):'<div class="m">Nenhuma turma cadastrada.</div>')+
-   '<div style="margin-top:8px"><b>Estudantes</b></div>'+L.map(a=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" class="fcE" value="${esc(a.email)}"> ${esc(a.nome||a.email)} <span class="m">${esc(a.email)}${a.turma?' · '+esc(a.turma):''}</span></label>`).join('')}catch(e){box.textContent='Não consegui carregar a lista ('+e.message+'). Digite as turmas/e-mails abaixo.'}})();
+  const T={};L.forEach(a=>{const t=(a.turma||'').trim()||'__s';(T[t]=T[t]||[]).push(a)});
+  const nomes=Object.keys(T).sort((a,b)=>a==='__s'?1:b==='__s'?-1:a.localeCompare(b,'pt'));
+  const rot=t=>t==='__s'?'Sem turma':t;
+  const S={};nomes.forEach(t=>S[t]={all:false,em:new Set()});let cur='';
+  m.fichaSel=()=>{const r=[];nomes.forEach(t=>{const x=S[t];if(x.all&&t!=='__s')r.push(t);else if(x.all)T[t].forEach(a=>r.push(a.email));else x.em.forEach(e=>r.push(e))});return r};
+  const resumo=()=>{const p=[];nomes.forEach(t=>{const x=S[t],n=T[t].length;if(x.all)p.push('<b>'+esc(rot(t))+'</b> (todos · '+n+')');else if(x.em.size)p.push('<b>'+esc(rot(t))+'</b> ('+x.em.size+' de '+n+')')});return p.length?'Vai para: '+p.join(' · '):'Nenhum estudante marcado ainda.'};
+  const desenha=()=>{const x=cur?S[cur]:null,A=cur?T[cur]:[];
+   box.innerHTML='<label style="margin-top:0">1) Escolha a turma</label><select id="fcTs" style="width:100%;padding:9px;border:1px solid #c5cddd;border-radius:8px;font:inherit"><option value="">— selecione —</option>'+nomes.map(t=>`<option value="${esc(t)}" ${t===cur?'selected':''}>${esc(rot(t))} (${T[t].length} estudante${T[t].length>1?'s':''})${S[t].all?' ✔ todos':S[t].em.size?' · '+S[t].em.size+' marcado'+(S[t].em.size>1?'s':''):''}</option>`).join('')+'</select>'+
+    (cur?`<label style="margin-top:12px">2) Quem recebe nesta turma</label><label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:700"><input type="checkbox" id="fcAll" ${x.all?'checked':''}> Todos os estudantes da turma</label><div style="margin-left:6px;border-left:3px solid #dfe5f2;padding-left:10px">`+A.map(a=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" class="fcE" value="${esc(a.email)}" ${x.all||x.em.has(a.email)?'checked':''}> ${esc(a.nome||a.email)} <span class="m">${esc(a.email)}</span></label>`).join('')+'</div>':'<div class="m" style="margin-top:8px">Depois de escolher a turma, você marca todos ou só alguns estudantes.</div>')+
+    `<div class="m" style="margin-top:10px;padding:8px 10px;background:#f1f5fd;border-radius:8px">${resumo()}</div>`;
+   box.querySelector('#fcTs').onchange=e=>{cur=e.target.value;desenha()};
+   if(cur){box.querySelector('#fcAll').onchange=e=>{x.all=e.target.checked;x.em.clear();desenha()};
+    box.querySelectorAll('.fcE').forEach(c=>c.onchange=()=>{const em=c.value;if(x.all){x.all=false;A.forEach(a=>{if(a.email!==em)x.em.add(a.email)})}else if(c.checked)x.em.add(em);else x.em.delete(em);if(x.em.size===A.length){x.all=true;x.em.clear()}desenha()})}};
+  desenha()}catch(e){box.textContent='Não consegui carregar a lista ('+e.message+'). Digite as turmas/e-mails abaixo.'}})();
  m.querySelector('#fcOk').onclick=async()=>{
   const b=m.querySelector('#fcOk'),msg=m.querySelector('#fcM');
-  const sel=[...m.querySelectorAll('.fcT:checked')].map(x=>x.value).concat([...m.querySelectorAll('.fcE:checked')].map(x=>x.value));
+  const sel=m.fichaSel?m.fichaSel():[];
   const nomes=sel.concat(m.querySelector('#fcA').value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean));const vistos=new Set();
   const alvos=nomes.filter(s=>{const k=s.toLowerCase();if(vistos.has(k))return false;vistos.add(k);return true}).map(s=>s.includes('@')?{email:s}:{turma:s});
-  if(!alvos.length){msg.textContent='Marque ao menos uma turma ou estudante.';return}
+  if(!alvos.length){msg.textContent='Escolha uma turma e marque os estudantes.';return}
   const tt=m.querySelector('#fcT').value.trim();if(!tt){msg.textContent='Dê um título à ficha.';return}
   b.disabled=true;try{
    const qs=[];for(let i=0;i<ids.length;i++){msg.textContent='Preparando questão '+(i+1)+' de '+ids.length+'…';const x=byId(ids[i]);const d=await getQ(x);qs.push({qid:ids[i],html:semGab(d.h),gabarito:gabOf(x)||''})}
